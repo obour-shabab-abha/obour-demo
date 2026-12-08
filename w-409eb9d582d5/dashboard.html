@@ -54,10 +54,17 @@
     <img class="lg-logo" src="assets/img/logo.png" alt="عبور">
     <h2>تسجيل الدخول</h2>
     <p class="lg-sub">لوحة المختص · عبور للرعاية والتأهيل</p>
+    <input type="text" id="regName" class="hidden" placeholder="الاسم الكامل (للمشرف)" autocomplete="name">
     <input type="email" id="email" placeholder="البريد الإلكتروني" dir="ltr">
     <input type="password" id="password" placeholder="كلمة المرور">
     <button id="loginBtn">دخول</button>
     <p id="loginErr" class="muted" style="color:#dc2626"></p>
+    <p class="muted" style="margin-top:10px"><a href="#" id="modeLink" style="color:#0d9488;font-weight:700;text-decoration:none">إنشاء حساب جديد</a></p>
+  </div>
+  <div id="pendingCard" class="card hidden" style="max-width:400px;margin:7vh auto 0;text-align:center">
+    <h2 id="pendTitle">حسابك بانتظار موافقة المشرف</h2>
+    <p class="muted" id="pendMsg" style="margin:10px 0 14px;font-size:.95rem">تم إنشاء الحساب. لن تظهر لك أي بيانات حتى يوافق المشرف. جرّب الدخول لاحقًا.</p>
+    <button class="ghost" id="pendOut">خروج</button>
   </div>
 
   <div id="app" class="hidden">
@@ -65,6 +72,19 @@
       <h2>المستفيدون</h2>
       <div class="row" id="benList"></div>
       <p class="muted" id="glinkRow" style="margin-top:8px"></p>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="nbFirst" style="max-width:170px;margin:0" placeholder="الاسم الأول">
+        <input type="text" id="nbFather" style="max-width:170px;margin:0" placeholder="اسم الأب">
+        <button class="ghost" id="nbBtn">إضافة مستفيد</button>
+      </div>
+      <p class="muted" style="margin-top:6px">الاسم الأول واسم الأب فقط. لا رقم هوية ولا تاريخ ميلاد ولا تشخيص.</p>
+    </div>
+    <div class="card hidden" id="adminCard">
+      <h2>الأخصائيون (المشرف)</h2>
+      <div id="specList"></div>
+      <h2 style="margin-top:14px">نقل مستفيد إلى أخصائي آخر</h2>
+      <div class="row"><select id="mvBen" style="padding:8px;border-radius:8px"></select><select id="mvTo" style="padding:8px;border-radius:8px"></select><button class="ghost" id="mvBtn">نقل</button></div>
+      <p class="muted" style="margin-top:6px">المشرف يرى كل المستفيدين للقراءة فقط. حذف حساب أخصائي يتطلب نقل مستفيديه أولًا.</p>
     </div>
 
     <div class="card" id="weekCard">
@@ -115,7 +135,25 @@ async function api(path, opts){
 }
 function esc(s){ const d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; }
 
+let regMode=false, UID="";
+function jwtSub(t){ try{ return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub; }catch(e){ return ""; } }
+function rnd(n){ const a=new Uint8Array(n/2); crypto.getRandomValues(a); return Array.from(a,b=>b.toString(16).padStart(2,"0")).join(""); }
+function setMode(r){ regMode=r; $("regName").classList.toggle("hidden",!r); $("loginBtn").textContent=r?"إنشاء الحساب":"دخول"; $("modeLink").textContent=r?"لدي حساب، تسجيل الدخول":"إنشاء حساب جديد"; $("loginCard").querySelector("h2").textContent=r?"إنشاء حساب أخصائي":"تسجيل الدخول"; $("loginErr").textContent=""; }
+async function signup(){
+  $("loginErr").textContent="";
+  const nm=$("regName").value.trim(), em=$("email").value.trim(), pw=$("password").value;
+  if(!nm||!em) { $("loginErr").textContent="اكتب الاسم والبريد"; return; }
+  if(pw.length<8){ $("loginErr").textContent="كلمة المرور 8 أحرف على الأقل"; return; }
+  try{
+    const r=await fetch(SUPA+"/auth/v1/signup",{method:"POST",headers:{"apikey":PK,"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,data:{name:nm}})});
+    const j=await r.json();
+    if(!r.ok) throw j.msg||j.error_description||"تعذر إنشاء الحساب";
+    if(!j.access_token){ $("loginErr").textContent="تم إنشاء الحساب. سجّل الدخول بعد موافقة المشرف."; setMode(false); return; }
+    token=j.access_token; sessionStorage.setItem("obour_sp_token",token); boot();
+  }catch(e){ $("loginErr").textContent=String(e); }
+}
 async function login(){
+  if(regMode) return signup();
   $("loginErr").textContent = "";
   try{
     const r = await fetch(SUPA + "/auth/v1/token?grant_type=password", {
@@ -132,9 +170,18 @@ async function login(){
 
 async function boot(){
   $("loginCard").classList.add("hidden");
-  $("app").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
-  bens = await api("beneficiaries?active=eq.true&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
+  UID=jwtSub(token);
+  const me=await api("specialists?select=status,role,display_name&user_id=eq."+UID);
+  const st=me&&me[0]?me[0].status:"pending";
+  if(st!=="approved"){
+    $("pendingCard").classList.remove("hidden");
+    if(st==="disabled"){ $("pendTitle").textContent="الحساب معطّل"; $("pendMsg").textContent="تم تعطيل هذا الحساب. تواصل مع المشرف."; }
+    return;
+  }
+  $("app").classList.remove("hidden");
+  if(me[0].role==="admin"){ $("adminCard").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
+  bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
   bank = await api("bank_goals?select=code,title,needs_text_review,domains(title,sort,stations(name,sort))&order=code.asc");
   renderBens();
   renderBank();
@@ -309,6 +356,52 @@ async function deleteLog(){
   toast("تم حذف السجل"); renderDaily();
 }
 
+async function addBen(){
+  const f=$("nbFirst").value.trim(), fa=$("nbFather").value.trim();
+  if(!f){ toast("اكتب الاسم الأول"); return; }
+  const rows=await api("beneficiaries",{method:"POST",headers:Object.assign(hdrs(),{Prefer:"return=representation"}),body:JSON.stringify({token:rnd(24),first_name:f,father_name:fa})});
+  await api("guardian_codes",{method:"POST",body:JSON.stringify({code:rnd(36),beneficiary_id:rows[0].id})});
+  $("nbFirst").value=""; $("nbFather").value=""; toast("تمت الإضافة");
+  bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
+  renderBens(); if(!curBen&&bens[0]) selectBen(bens[0].id); if($("adminCard")&&!$("adminCard").classList.contains("hidden")) loadAdmin();
+}
+let SP=[];
+async function loadAdmin(){
+  SP=await api("specialists?select=user_id,display_name,email,status,role,created_at&order=created_at.asc");
+  const all=await api("beneficiaries?select=id,first_name,father_name,specialist_id&active=eq.true");
+  const cnt={}; all.forEach(b=>cnt[b.specialist_id]=(cnt[b.specialist_id]||0)+1);
+  const L={pending:"بانتظار الموافقة",approved:"مفعّل",disabled:"معطّل"};
+  const w=$("specList"); w.innerHTML="";
+  SP.forEach(s=>{
+    const row=document.createElement("div"); row.className="prog-row";
+    const self=s.user_id===UID;
+    row.innerHTML="<b>"+esc(s.display_name||"-")+"</b> <span class='muted' dir='ltr'>"+esc(s.email||"")+"</span> <span class='pill'>"+L[s.status]+(s.role==="admin"?" · مشرف":"")+"</span> <span class='muted'>مستفيدون: "+(cnt[s.user_id]||0)+"</span>";
+    if(!self){
+      const bx=document.createElement("div"); bx.className="row"; bx.style.marginTop="6px";
+      const mk=(t,cls,fn)=>{ const b=document.createElement("button"); b.textContent=t; b.className=cls; b.onclick=fn; bx.appendChild(b); };
+      if(s.status!=="approved") mk("موافقة","",()=>spAct(s.user_id,"approved"));
+      if(s.status==="approved") mk("تعطيل","ghost",()=>spAct(s.user_id,"disabled"));
+      if(s.status==="pending") mk("رفض","ghost",()=>spAct(s.user_id,"disabled"));
+      mk("حذف","danger",()=>spDel(s.user_id,s.display_name));
+      row.appendChild(bx);
+    }
+    w.appendChild(row);
+  });
+  const names={}; SP.forEach(s=>names[s.user_id]=s.display_name||s.email);
+  $("mvBen").innerHTML=all.map(b=>"<option value='"+b.id+"'>"+esc([b.first_name,b.father_name].filter(Boolean).join(" "))+" ("+esc(names[b.specialist_id]||"")+")</option>").join("");
+  $("mvTo").innerHTML=SP.filter(s=>s.status==="approved").map(s=>"<option value='"+s.user_id+"'>"+esc(s.display_name||s.email)+"</option>").join("");
+}
+async function rpc(fn,body){ return api("rpc/"+fn,{method:"POST",body:JSON.stringify(body)}); }
+async function spAct(uid,st){ try{ await rpc("admin_set_status",{uid:uid,st:st}); toast("تم"); loadAdmin(); }catch(e){ toast(String(e)); } }
+let delArm="";
+async function spDel(uid,nm){
+  if(delArm!==uid){ delArm=uid; toast("اضغط حذف مرة ثانية لتأكيد حذف "+(nm||"الحساب")); setTimeout(()=>{ if(delArm===uid) delArm=""; },4000); return; }
+  delArm=""; try{ await rpc("admin_delete_specialist",{uid:uid}); toast("تم الحذف"); loadAdmin(); }catch(e){ toast(String(e).indexOf("reassign")>=0?"انقل مستفيديه أولًا":String(e)); }
+}
+$("mvBtn").onclick=async()=>{ try{ await rpc("admin_reassign",{ben:$("mvBen").value,to_uid:$("mvTo").value}); toast("تم النقل"); loadAdmin(); }catch(e){ toast(String(e)); } };
+$("nbBtn").onclick=()=>addBen().catch(e=>toast(String(e)));
+$("modeLink").onclick=e=>{ e.preventDefault(); setMode(!regMode); };
+$("pendOut").onclick=()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
 $("loginBtn").onclick = login;
 $("logoutBtn").onclick = ()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
 $("saveWeekBtn").onclick = saveWeek;
@@ -316,7 +409,7 @@ $("copyDailyBtn").onclick = ()=>{ copyText($("dailyBody").dataset.text||"").then
 $("exportBtn").onclick = exportLog;
 $("deleteBtn").onclick = deleteLog;
 
-if(token){ boot().catch(()=>{ sessionStorage.removeItem("obour_sp_token"); token=""; $("loginCard").classList.remove("hidden"); }); }
+if(token){ boot().catch(()=>{ sessionStorage.removeItem("obour_sp_token"); token=""; $("app").classList.add("hidden"); $("loginCard").classList.remove("hidden"); }); }
 else $("loginCard").classList.remove("hidden");
 </script>
 </body>
