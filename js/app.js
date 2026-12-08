@@ -8,6 +8,7 @@ try{ OVR=(JSON.parse(localStorage.getItem("obour:admin:v1"))||{}).overrides||{};
 if(OVR.audioText) AUD=OVR.audioText;
 var root = document.getElementById("app");
 var qs = new URLSearchParams(location.search);
+function bName(){ var t=qs.get("b")||(PKG.beneficiary&&PKG.beneficiary.token)||""; try{ var n=t&&localStorage.getItem("obour:name:"+t); if(n) return n; }catch(e){} return (PKG.beneficiary&&PKG.beneficiary.firstName)||""; }
 var token = qs.get("b") || (PKG.beneficiary && PKG.beneficiary.token) || "default";
 var SKEY = "obour:v1:" + token;
 
@@ -76,7 +77,9 @@ wave:"<path d='M2 16.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 11.5c2.5 
 plate:"<circle cx='12' cy='12' r='9' fill='none' stroke='currentColor' stroke-width='2.2'/><circle cx='12' cy='12' r='4.5' fill='none' stroke='currentColor' stroke-width='2.2'/>",
 bath:"<path d='M4 12h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2zm2 0V7a2 2 0 0 1 4 0' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round'/>",
 pin:"<path d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z'/>",
-digits:"<text x='12' y='17' font-size='13' font-weight='700' text-anchor='middle' fill='currentColor'>١٢٣</text>"
+run:"<circle cx='13' cy='4.5' r='2'/><path d='M10.5 8.5l2.8 1.2 2.7 2.3 2.5 1-0.8 2-3.2-1.3-1.9-1.6-1.4 2.6 2.6 2.4 1 4.4h-2.2l-0.9-3.8-2.7-2.4 1.2-3.4-2.5 1.1-1.6 2.4-1.8-1.1 2-3.2z'/>",
+card:"<rect x='2' y='5' width='20' height='14' rx='2.5' fill='none' stroke='currentColor' stroke-width='2'/><path d='M2 9h20' stroke='currentColor' stroke-width='2'/><rect x='5' y='13' width='5' height='3' rx='0.8'/>",
+digits:"<path x='12' y='17' font-size='13' font-weight='700' text-anchor='middle' fill='currentColor'>١٢٣</text>"
 };
 function ic(n,s){ s=s||20; return "<svg width='"+s+"' height='"+s+"' viewBox='0 0 24 24' fill='currentColor' style='vertical-align:-4px'>"+(ICONS[n]||"")+"</svg>"; }
 function icStars(){ return "<span style='color:#f5b50a'>"+ic("star",34)+ic("star",34)+ic("star",34)+"</span>"; }
@@ -133,9 +136,9 @@ function renderHome(){
   var sc=el("div","screen");
   sc.appendChild(header(PKG.center+" — "+PKG.branch, PKG.pageTitle+" • "+PKG.week));
   var hero=el("div","hero");
-  hero.appendChild(el("h2",null,"أهلًا يا "+PKG.beneficiary.firstName+"، جاهز نتعلم ونبدع اليوم؟"));
-  hero.appendChild(el("p",null,"هذه حقيبتك التدريبية لهذا الأسبوع. خذ وقتك، وأنت تقدر!"));
+  hero.appendChild(el("h2",null,"أهلًا يا "+bName()+"، جاهز نتعلم ونبدع اليوم؟"));
   if(PKG.demo) hero.appendChild(el("p",null,"<span style='background:#f5c542;color:#5a4303;border-radius:99px;padding:3px 14px;font-size:.8rem;font-weight:700'>نسخة تجريبية للعرض</span>"));
+  hero.appendChild(el("p",null,"هذه حقيبتك التدريبية لهذا الأسبوع. خذ وقتك، وأنت تقدر!"));
   var ls=el("button","listen",ic("spk",20)+" استمع إلى الترحيب");
   ls.onclick=function(){ playWelcome(); };
   hero.appendChild(ls);
@@ -229,7 +232,9 @@ function renderGoalIntro(g){
     gd.appendChild(el("p",null,"<b>"+kv[0]+":</b> "+kv[1]));
   });
   gd.appendChild(el("p",null,"<b>تنبيه:</b> "+g.guidance.note));
-  gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>"+(g.video? "مضاف ✓":"يضاف من لوحة الأخصائي")+"</b>"));
+  if(g.criterion) gd.appendChild(el("p",null,"<b>المعيار:</b> يُتقن الهدف "+g.criterion));
+  if(g.steps&&g.steps.length){ var ol=el("ol",null,g.steps.map(function(st){return "<li>"+st+"</li>";}).join("")); gd.appendChild(el("p",null,"<b>خطوات الهدف:</b>")); gd.appendChild(ol); }
+  if(g.video){ var vw=el("div","video-wrap"); var vd=el("video"); vd.controls=true; vd.setAttribute("playsinline",""); vd.preload="metadata"; vd.src="assets/video/"+g.video; vd.style.width="100%"; vd.style.borderRadius="14px"; vd.onerror=function(){ vw.innerHTML="<div class=\"result-row\">"+ic("film",16)+" <span>الفيديو التوضيحي</span><b>يُضاف قريبًا</b></div>"; }; vw.appendChild(vd); gd.appendChild(vw); } else gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>يُضاف قريبًا</b>"));
   sc.appendChild(gd);
   root.appendChild(sc);
 }
@@ -305,6 +310,7 @@ function swatch(cid){
   if(cid==="white") b.style.border="4px solid #cfd8dc";
   return b;
 }
+function textTile(label){ var b=el("button","choice txt",label); return b; }
 function imgTile(src, alt){
   var b=el("button","choice"); b.appendChild(img(src,alt)); return b;
 }
@@ -329,6 +335,7 @@ function buildChoose(act, stage, card, correct, wrong){
     else if(act.kind==="tool"){ var tl=toolById(cid); b=imgTile(tl.img,tl.name); }
     else if(act.kind==="object"){ var ob=objectById(cid); b=imgTile(ob.img,ob.name); }
     else if(act.kind==="habitat") b=habitatCard(cid);
+    else b=textTile(cid);
     if(cid===act.target) b.dataset.correct="1";
     b.onclick=function(){
       if(cid===act.target){ b.classList.add("correct"); correct(); }
@@ -343,8 +350,9 @@ function buildChooseMulti(act, stage, card, correct, wrong){
   var sel={};
   var ch=el("div","choices");
   shuffle(act.choices).forEach(function(cid){
-    var an=animalById(cid);
-    var b=imgTile(an.img,an.name);
+    var b;
+    if(act.kind==="text") b=textTile(cid);
+    else { var an=animalById(cid); b=imgTile(an.img,an.name); }
     if(act.targets.indexOf(cid)>=0) b.dataset.correct="1";
     b.onclick=function(){
       if(sel[cid]){ delete sel[cid]; b.classList.remove("selected"); }
@@ -403,7 +411,7 @@ function buildPairs(act, stage, card, correct, wrong){
   var rights=shuffle(act.pairs);
   act.pairs.forEach(function(p, i){
     var lb;
-    if(act.kind==="num-qty") lb=el("button","tile",p.a);
+    if(act.kind==="num-qty"||act.kind==="text") lb=el("button","tile",p.a);
     else if(act.kind==="animal-habitat"){ var an=animalById(p.a); lb=el("button","tile"); lb.appendChild(img(an.img,an.name)); }
     else { var tl=toolById(p.a); lb=el("button","tile"); lb.appendChild(img(tl.img,tl.name)); }
     lb.dataset.k=i;
@@ -499,7 +507,8 @@ function buildSequence(act, stage, card, correct, wrong){
     tray.appendChild(t);
   });
   stage.appendChild(tray);
-  stage.appendChild(el("p",null,"اضغط الأرقام بالترتيب من الأصغر إلى الأكبر."));
+  var isDigits=act.items.every(function(x){ return /^[٠-٩]+$/.test(x); });
+  stage.appendChild(el("p",null,isDigits? "اضغط الأرقام بالترتيب من الأصغر إلى الأكبر." : "اضغط الخطوات بالترتيب الصحيح."));
 }
 
 function buildMissing(act, stage, card, correct, wrong){
@@ -550,8 +559,9 @@ function buildPattern(act, stage, card, correct, wrong){
 function buildOdd(act, stage, card, correct, wrong){
   var ch=el("div","choices");
   shuffle(act.items).forEach(function(cid){
-    var an=animalById(cid);
-    var b=imgTile(an.img,an.name);
+    var b;
+    if(act.kind==="text") b=textTile(cid);
+    else { var an=animalById(cid); b=imgTile(an.img,an.name); }
     if(cid===act.answer) b.dataset.correct="1";
     b.onclick=function(){ if(cid===act.answer){ b.classList.add("correct"); correct(); } else wrong(b); };
     ch.appendChild(b);
@@ -565,12 +575,13 @@ function buildSort(act, stage, card, correct, wrong){
   var bins=el("div","bins");
   act.bins.forEach(function(bid){
     var bin=el("div","bin");
-    var label, emoji="📍";
-    if(act.kind==="color-obj"){ var c=colorById(bid); label=c.name; bin.style.borderColor=c.hex; bin.style.background=c.hex+"22"; }
+    var label, emoji=ic("pin",18);
+    if(act.kind==="text"){ label=bid[1]; bin.dataset.tid=bid[0]; }
+    else if(act.kind==="color-obj"){ var c=colorById(bid); label=c.name; bin.style.borderColor=c.hex; bin.style.background=c.hex+"22"; }
     else if(act.kind==="animal-habitat"){ var h=habitatById(bid); label=h.name; emoji=ic(h.icon,18); }
     else { var p=placeById(bid); label=p.name; emoji=ic(p.icon,18); }
     bin.appendChild(el("h4",null,emoji+" "+label));
-    bin.dataset.bin=bid;
+    bin.dataset.bin=(act.kind==="text")? bid[0] : bid;
     bin.onclick=function(){
       if(!selected){ toast("اختر عنصرًا من الأعلى أولًا"); return; }
       placeInto(bin, selected); selected=null;
@@ -584,7 +595,7 @@ function buildSort(act, stage, card, correct, wrong){
   var currentDrag=null;
   function placeInto(bin, tile){
     var itemId=tile.dataset.item;
-    var right = act.kind==="color-obj" ? objectById(itemId).color : act.kind==="animal-habitat" ? animalById(itemId).habitat : toolById(itemId).place;
+    var right = act.kind==="text" ? tile.dataset.tbin : act.kind==="color-obj" ? objectById(itemId).color : act.kind==="animal-habitat" ? animalById(itemId).habitat : toolById(itemId).place;
     if(right===bin.dataset.bin){
       var pl=bin.querySelector(".placed"); if(!pl){ pl=el("div","placed"); bin.appendChild(pl); }
       pl.appendChild(tile); tile.classList.remove("selected");
@@ -593,10 +604,12 @@ function buildSort(act, stage, card, correct, wrong){
   }
   shuffle(act.items).forEach(function(iid){
     var t=el("button","tile");
-    var node;
+    if(act.kind==="text"){ t.textContent=iid[0]; t.dataset.tbin=iid[1]; t.dataset.item=iid[0]; }
+    else { var node;
     if(act.kind==="color-obj") node=objectById(iid); else if(act.kind==="animal-habitat") node=animalById(iid); else node=toolById(iid);
     t.appendChild(img(node.img,node.name));
-    t.dataset.item=iid; t.draggable=true;
+    t.dataset.item=iid; }
+    t.draggable=true;
     t.dataset.correct="0";
     t.onclick=function(){
       if(selected===t){ selected=null; t.classList.remove("selected"); return; }
@@ -655,7 +668,7 @@ function celebrateGoal(g){
   sec.appendChild(el("div",null,"<span style='color:#b8860b'>"+ic("trophy",72)+"</span>"));
   sec.appendChild(el("h3",null,"ما شاء الله! أكملت هدف: "+g.title));
   var s=goalStats(g);
-  sec.appendChild(el("p",null,"أنجز "+PKG.beneficiary.firstName+" "+s.total+" نشاطًا • إجابات صحيحة من أول محاولة: "+s.first+" • بعد إعادة المحاولة: "+s.retry));
+  sec.appendChild(el("p",null,"أنجز "+bName()+" "+s.total+" نشاطًا • إجابات صحيحة من أول محاولة: "+s.first+" • بعد إعادة المحاولة: "+s.retry));
   sc.appendChild(sec);
 
   var as=el("div","section");
@@ -696,7 +709,7 @@ function renderReport(){
   sheet.appendChild(lg);
   sheet.appendChild(el("h2",null,"التقرير الأسبوعي للمستفيد"));
   sheet.appendChild(el("p",null,"<div style='text-align:center;color:#5b7a76'>"+PKG.center+" — "+PKG.branch+"<br>"+PKG.pageTitle+" • "+PKG.week+"<br>تاريخ التقرير: "+new Date().toLocaleDateString("ar-SA")+"</div>"));
-  var firstNameOnly = PKG.beneficiary.firstName;
+  var firstNameOnly = bName();
   sheet.appendChild(el("p",null,"<div style='text-align:center;font-weight:700'>المستفيد: "+firstNameOnly+"</div>"));
   var tb=el("table","report-table");
   tb.innerHTML="<colgroup><col class='c-goal'><col class='c-wide'><col class='c-num'><col class='c-num'><col class='c-num'><col class='c-num'><col class='c-wide'></colgroup><tr><th>الهدف</th><th>الأنشطة المكتملة</th><th>صحيح من أول محاولة</th><th>صحيح بعد إعادة</th><th>محاولات خاطئة</th><th>نسبة الإنجاز</th><th>تقييم ولي الأمر</th></tr>";
@@ -735,14 +748,14 @@ function makePDF(btn, cb){
     pdfBlobCache=pdf.output("blob");
     btn.disabled=false; btn.innerHTML=ic("dl",18)+" تحميل التقرير PDF";
     if(cb){ cb(pdfBlobCache); return; }
-        pdf.save("تقرير-"+(PKG.week||"أسبوعي")+"-"+PKG.beneficiary.firstName+".pdf");
+        pdf.save("تقرير-"+(PKG.week||"أسبوعي")+"-"+bName()+".pdf");
   }).catch(function(e){
     btn.disabled=false; btn.innerHTML=ic("dl",18)+" تحميل التقرير PDF";
     toast("تعذر إنشاء PDF على هذا الجهاز");
   });
 }
 function shareReport(btn){
-  var text="تقرير "+PKG.pageTitle+" ("+PKG.week+") للمستفيد "+PKG.beneficiary.firstName+" — "+PKG.center+" "+PKG.branch;
+  var text="تقرير "+PKG.pageTitle+" ("+PKG.week+") للمستفيد "+bName()+" — "+PKG.center+" "+PKG.branch;
   makePDF(btn, function(blob){
     var file=new File([blob],"تقرير-أسبوعي.pdf",{type:"application/pdf"});
     if(navigator.canShare && navigator.canShare({files:[file]})){
