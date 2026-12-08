@@ -62,8 +62,10 @@
       <div class="row" style="margin-bottom:10px">
         <input type="text" id="weekLabel" style="max-width:220px" placeholder="مسمى الأسبوع">
         <input type="text" id="weekNo" style="max-width:90px" placeholder="رقمه" inputmode="numeric">
-        <span class="muted" id="pickCount"></span>
+        <span id="pickCount" style="font-weight:700;color:#0d9488"></span>
+        <button type="button" class="ghost" id="clearPicksBtn">مسح التحديد</button>
       </div>
+      <div id="pickChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
       <div id="bankTree"></div>
       <div class="row" style="margin-top:10px">
         <button id="saveWeekBtn">حفظ أهداف الأسبوع</button>
@@ -145,11 +147,10 @@ async function selectBen(id){
   curBen = bens.find(b=>b.id===id);
   renderBens();
   const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
-  const full = code ? (location.origin + location.pathname.replace(/dashboard\.html.*$/,"") + "?g=" + code) : "";
-  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr style=\"font-size:12px\">" + esc(full) + "</b> ") : "";
+  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr>?g=" + esc(code) + "</b> ") : "";
   if(code){
-    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرابط";
-    c.onclick = ()=>{ navigator.clipboard.writeText(full).then(()=>toast("تم نسخ الرابط")); };
+    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرمز";
+    c.onclick = ()=>{ navigator.clipboard.writeText(code).then(()=>toast("تم نسخ الرمز")); };
     $("glinkRow").appendChild(c);
   }
   // current week assignments
@@ -197,7 +198,22 @@ function renderBankChecks(){
   document.querySelectorAll("#bankTree input[type=checkbox]").forEach(cb=>{ cb.checked = picks.has(cb.dataset.code); });
   updCount();
 }
-function updCount(){ $("pickCount").textContent = "المحدد: " + picks.size; }
+function updCount(){
+  $("pickCount").textContent = "المحدد: " + picks.size;
+  const titles = {}; bank.forEach(g=>titles[g.code]=g.title);
+  const box = $("pickChips"); box.innerHTML = "";
+  [...picks].forEach(c=>{
+    const chip = document.createElement("span");
+    chip.style.cssText = "background:#eef5f4;border:1px solid #0d9488;border-radius:999px;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px";
+    chip.textContent = (titles[c]||c);
+    const x = document.createElement("button");
+    x.type = "button"; x.textContent = "✕"; x.title = "إزالة";
+    x.style.cssText = "border:0;background:none;color:#b91c1c;font-weight:700;cursor:pointer;padding:0";
+    x.onclick = ()=>{ picks.delete(c); renderBankChecks(); };
+    chip.appendChild(x); box.appendChild(chip);
+  });
+}
+$("clearPicksBtn").onclick = ()=>{ picks.clear(); renderBankChecks(); };
 
 async function saveWeek(){
   if(!curBen) return;
