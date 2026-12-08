@@ -196,3 +196,5 @@ audio{display:none}
 .g8bin h4.g8lbl{font-size:18px;font-weight:700;color:#0b4f4a;min-height:24px;display:block}
 .q8{position:relative}
 .q8spk{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:10px;width:44px;height:44px;border-radius:50%;border:2px solid #0f766e;background:#ecfdf5;font-size:22px;cursor:pointer;vertical-align:middle}
+
+.g8bin img.g8pic{width:100%;max-width:200px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin:0 auto 6px;pointer-events:none}

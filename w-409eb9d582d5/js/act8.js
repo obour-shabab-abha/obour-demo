@@ -25,6 +25,7 @@ function qid(s){ var x=5381; for(var i=0;i<s.length;i++){ x=((x*33)^s.charCodeAt
 var qa=null;
 function sayQ(text){ try{ if(qa){ qa.pause(); } qa=new Audio("assets/audio/"+qid(text)+".mp3"); var p=qa.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
 function q(card,act){ if(!act.q) return; var d=H.el("div","q8",act.q); var sp=H.el("button","q8spk","\uD83D\uDD0A"); sp.type="button"; sp.setAttribute("aria-label","اسمع التعليمات"); sp.onclick=function(e){ e.stopPropagation(); sayQ(act.q); }; d.appendChild(sp); card.appendChild(d); setTimeout(function(){ sayQ(act.q); },250); }
+var LABELIMG={"يعيش في الماء":"sea","يعيش في المزرعة":"farm","يعيش في البرية":"wild","للصيف الحار":"summer","للشتاء البارد":"winter","فيه أشجار":"trees","فيه رمل":"sand","فيه ماء":"water","يطير":"sky","يمشي":"land","يابسة":"land","ماء":"water","كوكب":"planet","نجم":"star","قمر":"moon","يعطي ضوء":"light","ما يعطي ضوء":"nolight","نرى به":"see","نسمع به":"hear","نشم به":"smell","نلمس به":"touch","له أجنحة":"wings","له أربع أرجل":"legs4","ما له أرجل":"nolegs"};
 var B={};
 B["g-pick"]=function(a,st,card,ok,bad){
   q(card,a);
@@ -80,7 +81,8 @@ B["g-sort"]=function(a,st,card,ok,bad){
   function show(){ cur.innerHTML=""; cur.appendChild(node(q8[n].it,!!a.lab,true)); cur.appendChild(H.el("div","g8cnt",(n+1)+" / "+q8.length)); }
   var bw=H.el("div","bins");
   (a.groups||[a.la,a.lb]).forEach(function(lbl,gi){
-    var b=H.el("button","bin g8bin"); b.appendChild(H.el("h4","g8lbl",lbl||("المجموعة "+(gi+1))));
+    var b=H.el("button","bin g8bin"); if(LABELIMG[lbl]){ var pi=document.createElement("img"); pi.src="assets/c/bins/"+LABELIMG[lbl]+".jpg"; pi.alt=lbl; pi.className="g8pic"; pi.draggable=false; b.appendChild(pi); }
+    b.appendChild(H.el("h4","g8lbl",lbl||("المجموعة "+(gi+1))));
     var placed=H.el("div","placed"); b.appendChild(placed);
     b.onclick=function(){
       if(n>=q8.length) return;
