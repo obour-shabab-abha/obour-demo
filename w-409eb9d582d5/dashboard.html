@@ -145,10 +145,11 @@ async function selectBen(id){
   curBen = bens.find(b=>b.id===id);
   renderBens();
   const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
-  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr>?g=" + esc(code) + "</b> ") : "";
+  const full = code ? (location.origin + location.pathname.replace(/dashboard\.html.*$/,"") + "?g=" + code) : "";
+  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr style=\"font-size:12px\">" + esc(full) + "</b> ") : "";
   if(code){
-    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرمز";
-    c.onclick = ()=>{ navigator.clipboard.writeText(code).then(()=>toast("تم نسخ الرمز")); };
+    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرابط";
+    c.onclick = ()=>{ navigator.clipboard.writeText(full).then(()=>toast("تم نسخ الرابط")); };
     $("glinkRow").appendChild(c);
   }
   // current week assignments
