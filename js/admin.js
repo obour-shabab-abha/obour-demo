@@ -224,9 +224,9 @@ function tabResults(body){
   var found=false;
   for(var i=0;i<localStorage.length;i++){
     var k=localStorage.key(i);
-    if(k && k.indexOf("obour:v1:")===0){
+    if(k && k.indexOf("obour:v2:")===0){
       found=true;
-      var tok=k.replace("obour:v1:","");
+      var tok=k.replace("obour:v2:","");
       var st=JSON.parse(localStorage.getItem(k)||"{}");
       var row=el("div","adm-row");
       var done=Object.keys(st.prog||{}).filter(function(a){return st.prog[a].done;}).length;

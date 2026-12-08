@@ -5,7 +5,7 @@ window.OBOUR_DEFAULT_PACKAGE = {
  "center": "عبور للرعاية والتأهيل",
  "branch": "فرع شباب شمال أبها",
  "pageTitle": "حقيبتي التدريبية الأسبوعية",
- "week": "الأسبوع الأول",
+ "week": "الأسبوع الرابع عشر",
  "tagline": "معاً نواصل رحلة التعلم أينما كنا",
  "beneficiary": {
   "firstName": "خالد",

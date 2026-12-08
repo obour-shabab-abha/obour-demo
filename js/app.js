@@ -10,7 +10,7 @@ var root = document.getElementById("app");
 var qs = new URLSearchParams(location.search);
 function bName(){ var t=qs.get("b")||(PKG.beneficiary&&PKG.beneficiary.token)||""; try{ var n=t&&localStorage.getItem("obour:name:"+t); if(n) return n; }catch(e){} return (PKG.beneficiary&&PKG.beneficiary.firstName)||""; }
 var token = qs.get("b") || (PKG.beneficiary && PKG.beneficiary.token) || "default";
-var SKEY = "obour:v1:" + token;
+var SKEY = "obour:v2:" + token;
 
 function loadStore(){
   try{ var s = JSON.parse(localStorage.getItem(SKEY)); if(s) return s; }catch(e){}
@@ -806,6 +806,23 @@ function renderSettings(){
   sec.appendChild(sw("كتم المؤثرات الصوتية","muteFx","يوقف التصفيق والمؤثرات، ويبقي صوت التعليمات"));
   sec.appendChild(sw("إيقاف الاحتفالات البصرية","noFx","للمستفيدين ذوي الحساسية الحسية: بلا نجوم ولا قصاصات"));
   sec.appendChild(sw("الصوت البديل (قراءة المتصفح)","tts","يُستخدم فقط عند غياب ملف صوتي مسجل"));
+  var rs=el("div","settings-row");
+  rs.appendChild(el("span",null,"<div>إعادة البدء من الصفر</div><div style='font-size:.78rem;color:#5b7a76'>يمسح كل التقدم والإجابات والتقييمات، ويبقي الاسم والإعدادات</div>"));
+  var rb=el("button",null,"إعادة البدء");
+  rb.setAttribute("aria-label","إعادة البدء من الصفر");
+  rb.style.cssText="background:#fff;color:#c0392b;border:1.5px solid #c0392b;border-radius:99px;padding:10px 18px;font-weight:700;font-size:.9rem;font-family:inherit;white-space:nowrap";
+  var armed=false, armTimer=null;
+  function disarm(){ armed=false; rb.textContent="إعادة البدء"; rb.style.background="#fff"; rb.style.color="#c0392b"; }
+  rb.onclick=function(){
+    if(!armed){ armed=true; rb.textContent="متأكد؟ اضغط مرة ثانية"; rb.style.background="#c0392b"; rb.style.color="#fff";
+      armTimer=setTimeout(disarm,4000); return; }
+    clearTimeout(armTimer);
+    store={prog:{}, assess:{}, settings:store.settings, last:null, startedAt:new Date().toISOString()};
+    save();
+    toast("تم مسح التقدم — نبدأ من جديد");
+    renderHome();
+  };
+  rs.appendChild(rb); sec.appendChild(rs);
   sc.appendChild(sec);
   var back=el("button","big-btn","رجوع ←");
   back.onclick=function(){ renderHome(); };
