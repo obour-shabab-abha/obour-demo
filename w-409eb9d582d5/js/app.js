@@ -745,7 +745,7 @@ function celebrateGoal(g){
 
   var as=el("div","section");
   as.appendChild(el("h3",null,ic("note",20)+" تقييم ولي الأمر لهذا الهدف"));
-  as.appendChild(el("p",null,"ملاحظة: إكمال النشاط بعد عدة محاولات لا يعني بالضرورة إتقان المهارة. اختر ما يصف أداء المستفيد فعلًا:"));
+  as.appendChild(el("p",null,"ملاحظة: إكمال النشاط بعد عدة محاولات لا يعني بالضرورة إتقان المهارة. اختر درجة من ٠ إلى ٤ تصف أداء المستفيد فعلًا:"));
   var chosen=-1;
   PKG.assessmentOptions.forEach(function(opt, i){
     var b=el("button","assess-opt","<span class='dot'></span><span>"+opt+"</span>");
