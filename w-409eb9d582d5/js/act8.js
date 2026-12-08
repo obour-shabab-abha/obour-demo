@@ -21,7 +21,10 @@ function node(it,lab,big){
   return w;
 }
 function btn(it,lab,big){ var b=H.el("button","choice g8"); b.appendChild(node(it,lab,big)); return b; }
-function q(card,act){ if(act.q) card.appendChild(H.el("div","q8",act.q)); }
+function qid(s){ var x=5381; for(var i=0;i<s.length;i++){ x=((x*33)^s.charCodeAt(i))>>>0; } return "q-"+("00000000"+x.toString(16)).slice(-8); }
+var qa=null;
+function sayQ(text){ try{ if(qa){ qa.pause(); } qa=new Audio("assets/audio/"+qid(text)+".mp3"); var p=qa.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+function q(card,act){ if(!act.q) return; var d=H.el("div","q8",act.q); var sp=H.el("button","q8spk","\uD83D\uDD0A"); sp.type="button"; sp.setAttribute("aria-label","اسمع التعليمات"); sp.onclick=function(e){ e.stopPropagation(); sayQ(act.q); }; d.appendChild(sp); card.appendChild(d); setTimeout(function(){ sayQ(act.q); },250); }
 var B={};
 B["g-pick"]=function(a,st,card,ok,bad){
   q(card,a);
