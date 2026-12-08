@@ -73,6 +73,7 @@ function stopAudio(){
   if(window.speechSynthesis) speechSynthesis.cancel();
 }
 function laterPlay(fn, ms){ var t = setTimeout(function(){ audioTimers.delete(t); fn(); }, ms); audioTimers.add(t); }
+if(qs.has("audiodbg")) window.__oa = { get cur(){return curAudio;}, fx:fxSet, timers:audioTimers, get gen(){return audioGen;} };
 function tts(text){
   if(!store.settings.tts || !window.speechSynthesis) return;
   var u = new SpeechSynthesisUtterance(text); u.lang="ar-SA"; u.rate=0.9; u.volume=store.settings.vol;
