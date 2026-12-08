@@ -197,6 +197,8 @@ function renderHome(){
     sc.appendChild(cb);
   }
 
+  var stb=el("button","big-btn",ic("gear",18)+" الإعدادات واسم المستفيد"); stb.style.background="#eef5f4"; stb.style.color="var(--teal-dark)"; stb.onclick=function(){ stopAudio(); renderSettings(); }; sc.appendChild(stb);
+
   var al=el("a","admin-link","دخول الأخصائي"); al.href="admin.html"; sc.appendChild(al);
   sc.appendChild(el("div","footer-note",PKG.center+" • "+PKG.branch));
   root.appendChild(sc);
@@ -775,6 +777,15 @@ function renderSettings(){
   sc.appendChild(navRow());
   var sec=el("div","section");
   sec.appendChild(el("h3",null,ic("gear",20)+" الإعدادات"));
+  var nm=el("div","settings-row");
+  nm.appendChild(el("span",null,"<div>اسم المستفيد</div><div style='font-size:.78rem;color:#5b7a76'>يُحفظ على هذا الجهاز فقط، ويظهر في الترحيب والتقرير</div>"));
+  var nwrap=el("div"); nwrap.style.cssText="display:flex;gap:8px;align-items:center";
+  var inp=el("input"); inp.type="text"; inp.maxLength=30; inp.placeholder="الاسم الأول"; inp.value=bName(); inp.setAttribute("aria-label","اسم المستفيد");
+  inp.style.cssText="font-family:inherit;font-size:1rem;padding:10px 12px;border-radius:12px;border:1.5px solid #cfe3e0;width:128px;text-align:right;background:#fbfdfd;color:var(--ink)";
+  function saveName(){ var t=qs.get("b")||(PKG.beneficiary&&PKG.beneficiary.token)||""; var v=inp.value.trim(); try{ if(t){ if(v) localStorage.setItem("obour:name:"+t,v); else localStorage.removeItem("obour:name:"+t); } }catch(e){} toast("تم حفظ الاسم"); }
+  inp.onchange=saveName; inp.onfocus=function(){ inp.select(); };
+  var svb=el("button",null,"حفظ"); svb.style.cssText="background:var(--teal);color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;font-size:.9rem"; svb.onclick=saveName;
+  nwrap.appendChild(inp); nwrap.appendChild(svb); nm.appendChild(nwrap); sec.appendChild(nm);
   function sw(label, key, desc){
     var row=el("div","settings-row");
     row.appendChild(el("span",null,"<div>"+label+"</div><div style='font-size:.78rem;color:#5b7a76'>"+desc+"</div>"));
