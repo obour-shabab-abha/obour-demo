@@ -562,7 +562,7 @@ function buildPlace(act, stage, card, correct, wrong){
 }
 
 function buildSequence(act, stage, card, correct, wrong){
-  var slots=el("div","seq-row");
+  var slots=el("div","seq-row"+(act.items.some(function(d){return String(d).length>10;})?" seq-col":""));
   var order=[];
   act.items.forEach(function(){ slots.appendChild(el("div","seq-slot","؟")); });
   stage.appendChild(slots);
@@ -586,13 +586,13 @@ function buildSequence(act, stage, card, correct, wrong){
 }
 
 function buildMissing(act, stage, card, correct, wrong){
-  var row=el("div","seq-row");
+  var row=el("div","seq-row"+(act.seq.some(function(d){return String(d).length>10;})?" seq-col":""));
   act.seq.forEach(function(d){
     var s=el("div","seq-slot"+(d==="?"?"":" filled"), d==="?"?"؟":d);
     row.appendChild(s);
   });
   card.appendChild(row);
-  var ch=el("div","choices");
+  var ch=el("div","choices"+(act.kind==="text"?" txt-choices":""));
   shuffle(act.choices).forEach(function(d){
     var b=(act.kind==="text"?textTile(d):digitTile(d));
     if(d===act.answer) b.dataset.correct="1";
