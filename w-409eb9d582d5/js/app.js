@@ -31,6 +31,7 @@ function serverPackage(p){
   var base = window.OBOUR_DEFAULT_PACKAGE || {};
   var pkg = Object.assign({}, base);
   pkg.packageId = "obour-prod"; pkg.version = 4;
+  delete pkg.demo;
   pkg.beneficiary = {firstName: p.name, fullName: "", token: GCODE};
   if(p.week && p.week.label) pkg.week = p.week.label;
   var icons = ["star","heart","sun","palette"], colors = ["#0d9488","#e53935","#8e24aa","#43a047"];
