@@ -198,3 +198,16 @@ audio{display:none}
 .q8spk{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:10px;width:44px;height:44px;border-radius:50%;border:2px solid #0f766e;background:#ecfdf5;font-size:22px;cursor:pointer;vertical-align:middle}
 
 .g8bin img.g8pic{width:100%;max-width:200px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;margin:0 auto 6px;pointer-events:none}
+
+/* v33 aids */
+.g8lpic{width:88px;height:66px;object-fit:cover;border-radius:10px;display:block}
+.prompt-card>.g8n .g8lpic{width:150px;height:112px}
+.g8dots{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;max-width:210px}
+.g8grp{display:inline-flex;flex-wrap:wrap;gap:3px;max-width:78px;justify-content:center}
+.g8grp i{display:block;width:13px;height:13px;border-radius:50%}
+.g8op{font-size:1.4rem;font-weight:800;color:#134e4a}
+.g8math{display:flex;flex-direction:column;align-items:center;gap:6px}
+.g8mt{font-size:2rem}
+.g8st .q8spk{margin-inline-start:8px;min-width:48px;min-height:48px}
+.choice.g8{min-height:150px}
+.g8dots{max-width:320px;gap:6px 8px}.g8grp{max-width:70px}.g8grp i{width:12px;height:12px}

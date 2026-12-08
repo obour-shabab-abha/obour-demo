@@ -11,20 +11,43 @@ function clockSVG(t){
   s+='<line x1="50" y1="50" x2="'+(50+36*Math.sin(am*Math.PI/180))+'" y2="'+(50-36*Math.cos(am*Math.PI/180))+'" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#134e4a"/></svg>';
   return s;
 }
+var LET={"أ": {"i": "letters/ar0", "s": "ألف مثل أرنب"}, "ب": {"i": "letters/ar1", "s": "باء مثل بطة"}, "ت": {"i": "letters/ar2", "s": "تاء مثل تفاحة"}, "ث": {"i": "letters/ar3", "s": "ثاء مثل ثعلب"}, "ج": {"i": "letters/ar4", "s": "جيم مثل جمل"}, "ح": {"i": "letters/ar5", "s": "حاء مثل حصان"}, "خ": {"i": "letters/ar6", "s": "خاء مثل خروف"}, "د": {"i": "letters/ar7", "s": "دال مثل دجاجة"}, "ذ": {"i": "letters/ar8", "s": "ذال مثل ذرة"}, "ر": {"i": "letters/ar9", "s": "راء مثل رمان"}, "ز": {"i": "letters/ar10", "s": "زاي مثل زرافة"}, "س": {"i": "letters/ar11", "s": "سين مثل سمكة"}, "ش": {"i": "letters/ar12", "s": "شين مثل شمس"}, "ص": {"i": "letters/ar13", "s": "صاد مثل صقر"}, "ض": {"i": "letters/ar14", "s": "ضاد مثل ضفدع"}, "ط": {"i": "letters/ar15", "s": "طاء مثل طائرة"}, "ظ": {"i": "letters/ar16", "s": "ظاء مثل ظرف"}, "ع": {"i": "letters/ar17", "s": "عين مثل عنب"}, "غ": {"i": "letters/ar18", "s": "غين مثل غيمة"}, "ف": {"i": "letters/ar19", "s": "فاء مثل فيل"}, "ق": {"i": "letters/ar20", "s": "قاف مثل قمر"}, "ك": {"i": "letters/ar21", "s": "كاف مثل كتاب"}, "ل": {"i": "letters/ar22", "s": "لام مثل ليمون"}, "م": {"i": "letters/ar23", "s": "ميم مثل موز"}, "ن": {"i": "letters/ar24", "s": "نون مثل نخلة"}, "ه": {"i": "letters/ar25", "s": "هاء مثل هلال"}, "و": {"i": "letters/ar26", "s": "واو مثل وردة"}, "ي": {"i": "letters/ar27", "s": "ياء مثل يد"}, "A": {"i": "letters/enA", "s": "A"}, "a": {"i": "letters/enA", "s": "A"}, "B": {"i": "letters/enB", "s": "B"}, "b": {"i": "letters/enB", "s": "B"}, "C": {"i": "letters/enC", "s": "C"}, "c": {"i": "letters/enC", "s": "C"}, "D": {"i": "letters/enD", "s": "D"}, "d": {"i": "letters/enD", "s": "D"}, "E": {"i": "letters/enE", "s": "E"}, "e": {"i": "letters/enE", "s": "E"}, "F": {"i": "letters/enF", "s": "F"}, "f": {"i": "letters/enF", "s": "F"}, "G": {"i": "letters/enG", "s": "G"}, "g": {"i": "letters/enG", "s": "G"}, "H": {"i": "letters/enH", "s": "H"}, "h": {"i": "letters/enH", "s": "H"}, "I": {"i": "letters/enI", "s": "I"}, "i": {"i": "letters/enI", "s": "I"}, "J": {"i": "letters/enJ", "s": "J"}, "j": {"i": "letters/enJ", "s": "J"}, "K": {"i": "letters/enK", "s": "K"}, "k": {"i": "letters/enK", "s": "K"}, "L": {"i": "letters/enL", "s": "L"}, "l": {"i": "letters/enL", "s": "L"}, "M": {"i": "letters/enM", "s": "M"}, "m": {"i": "letters/enM", "s": "M"}, "N": {"i": "letters/enN", "s": "N"}, "n": {"i": "letters/enN", "s": "N"}, "O": {"i": "letters/enO", "s": "O"}, "o": {"i": "letters/enO", "s": "O"}, "P": {"i": "letters/enP", "s": "P"}, "p": {"i": "letters/enP", "s": "P"}, "Q": {"i": "letters/enQ", "s": "Q"}, "q": {"i": "letters/enQ", "s": "Q"}, "R": {"i": "letters/enR", "s": "R"}, "r": {"i": "letters/enR", "s": "R"}, "S": {"i": "letters/enS", "s": "S"}, "s": {"i": "letters/enS", "s": "S"}, "T": {"i": "letters/enT", "s": "T"}, "t": {"i": "letters/enT", "s": "T"}, "U": {"i": "letters/enU", "s": "U"}, "u": {"i": "letters/enU", "s": "U"}, "V": {"i": "letters/enV", "s": "V"}, "v": {"i": "letters/enV", "s": "V"}, "W": {"i": "letters/enW", "s": "W"}, "w": {"i": "letters/enW", "s": "W"}, "X": {"i": "letters/enX", "s": "X"}, "x": {"i": "letters/enX", "s": "X"}, "Y": {"i": "letters/enY", "s": "Y"}, "y": {"i": "letters/enY", "s": "Y"}, "Z": {"i": "letters/enZ", "s": "Z"}, "z": {"i": "letters/enZ", "s": "Z"}};
+var DG={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9,"0":0,"1":1,"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"١٠":10,"١٢":12};
+var DW=["صفر","واحد","اثنين","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+var DCOL=["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"];
+function dots(n,ci){ var d=document.createElement("span"); d.className="g8grp"; for(var i=0;i<n;i++){ var c=document.createElement("i"); c.style.background=DCOL[ci%5]; d.appendChild(c); } return d; }
+function mathNode(g){
+  var w=H.el("div","g8math"), parts=String(g).split(" "), ci=0, row=H.el("div","g8dots");
+  w.appendChild(H.el("div","g8g g8mt",g));
+  parts.forEach(function(t){ if(DG[t]!==undefined&&t.length<=2&&parts.length>1&&!(/^[=]$/.test(t))){ row.appendChild(dots(DG[t],ci++)); } else if(t==="+"||t==="\u2212"||t==="="){ row.appendChild(H.el("span","g8op",t)); } });
+  w.appendChild(row); return w;
+}
+function sayTxt(text,pf){ sayQ(text,pf); }
+function lettersAid(g){ return LET[g]; }
+function digitText(g){ return DG[g]!==undefined&&DG[g]<10?DW[DG[g]]:null; }
 function node(it,lab,big){
   var w=H.el("div","g8n");
-  if(it.i){ var im=document.createElement("img"); im.src="assets/c/"+it.i+".jpg"; im.alt=it.t||""; im.draggable=false; w.appendChild(im); }
+  if(it.i){ var im=document.createElement("img"); im.src="assets/c/"+it.i+".jpg"; im.alt=it.t||""; im.draggable=false; w.appendChild(im);
+    if(it.t){ im.addEventListener("click",function(){ sayTxt(it.t,"n-"); }); } }
   else if(it.c){ w.innerHTML=clockSVG(it.c); }
-  else if(it.g!=null){ w.appendChild(H.el("div","g8g"+(big?" g8big":""),it.g)); }
+  else if(it.g!=null){
+    var g=String(it.g), L=LET[g], dt=digitText(g), sp="";
+    if(g.indexOf(" ")>0){ w.appendChild(mathNode(g)); }
+    else {
+      var gd=H.el("div","g8g"+(big?" g8big":""),g); w.appendChild(gd);
+      if(L){ var im2=document.createElement("img"); im2.src="assets/c/"+L.i+".jpg"; im2.alt=""; im2.draggable=false; im2.className="g8lpic"; w.appendChild(im2); w.addEventListener("click",function(){ sayTxt(L.s,"l-"); },true); }
+      else if(dt){ var dn=DG[g]; if(dn>0){ var r=H.el("div","g8dots"); r.appendChild(dots(dn,dn)); w.appendChild(r); } w.addEventListener("click",function(){ sayTxt(dt,"l-"); },true); }
+    }
+  }
   else w.appendChild(H.el("div","g8t",it.t));
   if(lab&&it.t&&(it.i||it.c)) w.appendChild(H.el("div","g8l",it.t));
   return w;
 }
 function btn(it,lab,big){ var b=H.el("button","choice g8"); b.appendChild(node(it,lab,big)); return b; }
-function qid(s){ var x=5381; for(var i=0;i<s.length;i++){ x=((x*33)^s.charCodeAt(i))>>>0; } return "q-"+("00000000"+x.toString(16)).slice(-8); }
+function qid(s,pf){ var x=5381; for(var i=0;i<s.length;i++){ x=((x*33)^s.charCodeAt(i))>>>0; } return (pf||"q-")+("00000000"+x.toString(16)).slice(-8); }
 var qa=null;
-function sayQ(text){ try{ if(qa){ qa.pause(); } qa=new Audio("assets/audio/"+qid(text)+".mp3"); var p=qa.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
-function q(card,act){ if(!act.q) return; var d=H.el("div","q8",act.q); var sp=H.el("button","q8spk","<svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor' style='vertical-align:-5px'><path d='M3 9v6h4l5 5V4L7 9H3z'/><path d='M16.5 8.5a5 5 0 010 7' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/><path d='M19 5.5a9 9 0 010 13' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>"); sp.type="button"; sp.setAttribute("aria-label","اسمع التعليمات"); sp.onclick=function(e){ e.stopPropagation(); sayQ(act.q); }; d.appendChild(sp); card.appendChild(d); setTimeout(function(){ sayQ(act.q); },250); }
+function sayQ(text,pf){ try{ if(qa){ qa.pause(); } qa=new Audio("assets/audio/"+qid(text,pf)+".mp3"); var p=qa.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+function q(card,act){ window.__saytok=(window.__saytok||0)+1; if(!act.q) return; var d=H.el("div","q8",act.q); var sp=H.el("button","q8spk","<svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor' style='vertical-align:-5px'><path d='M3 9v6h4l5 5V4L7 9H3z'/><path d='M16.5 8.5a5 5 0 010 7' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/><path d='M19 5.5a9 9 0 010 13' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>"); sp.type="button"; sp.setAttribute("aria-label","اسمع التعليمات"); sp.onclick=function(e){ e.stopPropagation(); sayQ(act.q); }; d.appendChild(sp); card.appendChild(d); setTimeout(function(){ sayQ(act.q); },250); }
 var LABELIMG={"يعيش في الماء":"sea","يعيش في المزرعة":"farm","يعيش في البرية":"wild","للصيف الحار":"summer","للشتاء البارد":"winter","فيه أشجار":"trees","فيه رمل":"sand","فيه ماء":"water","يطير":"sky","يمشي":"land","يابسة":"land","ماء":"water","كوكب":"planet","نجم":"star","قمر":"moon","يعطي ضوء":"light","ما يعطي ضوء":"nolight","نرى به":"see","نسمع به":"hear","نشم به":"smell","نلمس به":"touch","له أجنحة":"wings","له أربع أرجل":"legs4","ما له أرجل":"nolegs"};
 var B={};
 B["g-pick"]=function(a,st,card,ok,bad){
@@ -57,7 +80,7 @@ B["g-tf"]=function(a,st,card,ok,bad){
   function show(){
     holder.innerHTML=""; var r=a.rounds[n];
     var it=r.it||{g:r.g}; holder.appendChild(node(it,false,true));
-    holder.appendChild(H.el("div","g8st",r.st));
+    var stn=H.el("div","g8st",r.st); var sb=H.el("button","q8spk","<svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor' style='vertical-align:-5px'><path d='M3 9v6h4l5 5V4L7 9H3z'/><path d='M16.5 8.5a5 5 0 010 7' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>"); sb.type="button"; sb.setAttribute("aria-label","اسمع"); sb.onclick=function(e){ e.stopPropagation(); sayTxt(r.st,"s-"); }; stn.appendChild(sb); holder.appendChild(stn); var tk=window.__saytok; setTimeout(function(){ if(window.__saytok===tk) sayTxt(r.st,"s-"); }, n===0?(a.q?3200:250):250);
     holder.appendChild(H.el("div","g8cnt",(n+1)+" / "+a.rounds.length));
   }
   [["صح",true],["غلط",false]].forEach(function(p){
