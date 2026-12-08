@@ -22,7 +22,14 @@ function consentThen(cb){
   var box=el("div"); box.style.cssText="background:#fff;border-radius:14px;max-width:430px;padding:20px;max-height:85vh;overflow:auto";
   box.innerHTML="<h2 style='color:#0d9488;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
   var okB=el("button","big-btn","أوافق — ابدأ التدريب");
-  okB.onclick=function(){ try{localStorage.setItem("obour:consent:"+GCODE,"v1");}catch(e){} apiPost({action:"event",kind:"consent",version:"v1"}).catch(function(){}); document.body.removeChild(ov); cb(); };
+  okB.onclick=function(){
+    okB.disabled=true;
+    apiPost({action:"event",kind:"consent",version:"v1"}).then(function(r){
+      if(!r||!r.ok) throw 0;
+      try{localStorage.setItem("obour:consent:"+GCODE,"v1");}catch(e){}
+      document.body.removeChild(ov); cb();
+    }).catch(function(){ okB.disabled=false; toast("تعذّر حفظ الموافقة، تحقق من الاتصال وحاول مرة أخرى"); });
+  };
   var noB=el("button","big-btn ghost","لا أوافق الآن"); noB.style.marginTop="8px";
   noB.onclick=function(){ VIEW_ONLY=true; document.body.removeChild(ov); cb(); };
   box.appendChild(okB); box.appendChild(noB); ov.appendChild(box); document.body.appendChild(ov);
