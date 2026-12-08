@@ -211,3 +211,4 @@ audio{display:none}
 .g8st .q8spk{margin-inline-start:8px;min-width:48px;min-height:48px}
 .choice.g8{min-height:150px}
 .g8dots{max-width:320px;gap:6px 8px}.g8grp{max-width:70px}.g8grp i{width:12px;height:12px}
+.g8grp{flex-wrap:nowrap;max-width:none}.g8grp i{width:11px;height:11px}
