@@ -63,9 +63,16 @@ function loadStore(){
 var store = loadStore();
 function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(store)); }catch(e){} }
 
-/* الصوت */
-var curAudio = null, lastPraise = -1, encIdx = 0;
-function stopAudio(){ if(curAudio){ try{curAudio.pause();}catch(e){} curAudio=null; } if(window.speechSynthesis) speechSynthesis.cancel(); }
+/* الصوت — one audio at a time: a generation counter invalidates stale clips, fallbacks and timers */
+var curAudio = null, lastPraise = -1, encIdx = 0, audioGen = 0, fxSet = new Set(), audioTimers = new Set();
+function stopAudio(){
+  audioGen++;
+  if(curAudio){ try{curAudio.pause();}catch(e){} curAudio=null; }
+  fxSet.forEach(function(a){ try{a.pause();}catch(e){} }); fxSet.clear();
+  audioTimers.forEach(function(t){ clearTimeout(t); }); audioTimers.clear();
+  if(window.speechSynthesis) speechSynthesis.cancel();
+}
+function laterPlay(fn, ms){ var t = setTimeout(function(){ audioTimers.delete(t); fn(); }, ms); audioTimers.add(t); }
 function tts(text){
   if(!store.settings.tts || !window.speechSynthesis) return;
   var u = new SpeechSynthesisUtterance(text); u.lang="ar-SA"; u.rate=0.9; u.volume=store.settings.vol;
@@ -73,9 +80,11 @@ function tts(text){
 }
 function playClip(id, done){
   stopAudio();
+  var gen = audioGen;
   var a = new Audio(OVR["audio:"+id] || ("assets/audio/"+id+".mp3")); a.volume = store.settings.vol; curAudio = a;
   var used = false;
-  function fallback(){ if(used) return; used=true; if(AUD[id]) tts(AUD[id]); else toast("الصوت غير متوفر حاليًا"); if(done) done(); }
+  function stale(){ return gen !== audioGen || curAudio !== a; }
+  function fallback(){ if(used || stale()) return; used=true; if(AUD[id]) tts(AUD[id]); else toast("الصوت غير متوفر حاليًا"); if(done) done(); }
   a.onerror = fallback;
   a.onended = function(){ used=true; if(done) done(); };
   var p = a.play(); if(p && p.catch) p.catch(fallback);
@@ -83,7 +92,14 @@ function playClip(id, done){
 function playFx(name){
   if(store.settings.muteFx) return;
   var a = new Audio("assets/audio/fx/"+name+".mp3"); a.volume = store.settings.vol;
-  var p = a.play(); if(p && p.catch) p.catch(function(){});
+  fxSet.add(a); a.onended = function(){ fxSet.delete(a); };
+  var p = a.play(); if(p && p.catch) p.catch(function(){ fxSet.delete(a); });
+}
+function playTracked(url){
+  stopAudio();
+  var a = new Audio(url); a.volume = store.settings.vol;
+  fxSet.add(a); a.onended = function(){ fxSet.delete(a); };
+  var p = a.play(); if(p && p.catch) p.catch(function(){ fxSet.delete(a); toast("ملف الصوت غير متوفر بعد"); });
 }
 function praiseIds(){ return ["praise-1g","praise-2","praise-3","praise-4","praise-5","praise-6","praise-7g","praise-8","praise-9","praise-10"]; }
 function completeIds(){ return ["complete-1g","complete-2","complete-3g"]; }
@@ -304,7 +320,7 @@ function renderActivity(g, idx){
   root.appendChild(sc);
 
   var st={wrong:0, answered:false};
-  setTimeout(function(){ playClip(act.ins); },350);
+  laterPlay(function(){ playClip(act.ins); },350);
 
   function record(){
     var prev=store.prog[act.id]||{};
@@ -675,11 +691,7 @@ function buildSort(act, stage, card, correct, wrong){
 
 function buildSound(act, stage, card, correct, wrong){
   var pb=el("button","big-btn gold",ic("spk",18)+" اسمع الصوت");
-  pb.onclick=function(){
-    stopAudio();
-    var a=new Audio("assets/audio/sfx/"+act.sound); a.volume=store.settings.vol;
-    var p=a.play(); if(p&&p.catch) p.catch(function(){ toast("ملف الصوت غير متوفر بعد"); });
-  };
+  pb.onclick=function(){ playTracked("assets/audio/sfx/"+act.sound); };
   card.appendChild(pb);
   var ch=el("div","choices");
   shuffle(act.choices).forEach(function(cid){
@@ -892,7 +904,7 @@ function renderClosing(){
   back.onclick=function(){ renderHome(); };
   sc.appendChild(back);
   root.appendChild(sc);
-  setTimeout(function(){ playClip("closing-tagline"); },600);
+  laterPlay(function(){ playClip("closing-tagline"); },600);
 }
 
 function boot(){
