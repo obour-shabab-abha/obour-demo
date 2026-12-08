@@ -50,7 +50,8 @@
   #loginCard input { text-align: start; background:#f6faf9; }
   #loginCard input:focus { outline: 2px solid #0d9488; background:#fff; }
   #loginCard #loginBtn { width: 100%; padding: 13px; font-size: 1.05rem; margin-top: 2px; }
-.dov{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem}.ovb{min-width:30px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ovb.sel{background:var(--c);color:#fff;border-color:var(--c)}.ovb.rst{margin-inline-start:6px}.dlvl small{opacity:.7}
+.dov{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem}.ovb{color:#0f172a;font-weight:700;min-width:30px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ovb.sel{background:var(--c);color:#fff!important;border-color:var(--c)}.ovb.rst{color:#991b1b;margin-inline-start:6px}.dlvl small{opacity:.7}
+.dtr{display:flex;align-items:center;gap:8px;margin-top:8px}.dtrl{font-size:.74rem;color:#64748b}.dtrend{width:150px;height:44px;background:#f8fafc;border-radius:8px}.dwarn{margin-top:8px;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:.8rem;line-height:1.5}.dwarn.gap{background:#fffbeb;color:#92400e}.dcard.alert{box-shadow:0 0 0 2px #fca5a5}.dalert{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fef2f2;color:#991b1b;font-size:.85rem;line-height:1.6}.dalert.gap{background:#fffbeb;color:#92400e}
 </style>
 </head>
 <body>
@@ -330,46 +331,78 @@ async function setOverride(code, lvl){
   }catch(e){ toast("خطأ: "+e); }
   renderDaily();
 }
+const TREND_DAYS=14;
+function dayKey(d){ d=new Date(d); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function trendSvg(pts){
+  const W=150,H=44,px=8,n=pts.length,step=(W-2*px)/(n-1||1),y=v=>H-6-v*((H-12)/4);
+  let d="",dots="",last=null;
+  pts.forEach((v,i)=>{ if(v==null) return; const x=px+i*step; d+=(last==null?"M":"L")+x.toFixed(1)+" "+y(v).toFixed(1)+" "; last=v; dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(i===n-1?3.6:2.4)+'" fill="'+LVC[v]+'"/>'; });
+  let grid=""; [0,2,4].forEach(v=>{ grid+='<line x1="0" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0" stroke-dasharray="2 3"/>'; });
+  return '<svg class="dtrend" dir="ltr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="اتجاه التقييم">'+grid+'<path d="'+d+'" fill="none" stroke="#64748b" stroke-width="1.5"/>'+dots+'</svg>';
+}
 async function renderDaily(){
   if(!curBen) return;
   const today = new Date(); today.setHours(0,0,0,0);
-  const prog = await api("progress?beneficiary_id=eq."+curBen.id+"&completed_at=gte."+today.toISOString()+"&select=goal_code,activity_id,first_try,wrong,completed_at&order=completed_at.asc");
-  const asg = await api("assignments?beneficiary_id=eq."+curBen.id+"&active=eq.true&select=goal_code,sort&order=sort.asc");
-  const asmtAll = await api("assessments?beneficiary_id=eq."+curBen.id+"&created_at=gte."+(today.toISOString()>SCALE_START?today.toISOString():SCALE_START)+"&select=goal_code,level,created_at,source&order=created_at.desc");
-  const asmt = asmtAll.filter(a=>a.source!=="specialist");
-  const ovr = {}; asmtAll.forEach(a=>{ if(a.source==="specialist" && !(a.goal_code in ovr)) ovr[a.goal_code]=a.level; });
-  const gRate = {}; asmt.forEach(a=>{ if(!(a.goal_code in gRate)) gRate[a.goal_code]=a.level; });
+  const from = new Date(today); from.setDate(from.getDate()-(TREND_DAYS-1));
+  const fromIso = from.toISOString(), scaleFrom = fromIso>SCALE_START?fromIso:SCALE_START;
+  const prog = await api("progress?beneficiary_id=eq."+curBen.id+"&completed_at=gte."+fromIso+"&select=goal_code,activity_id,first_try,wrong,completed_at&order=completed_at.asc&limit=5000");
+  const asg = await api("assignments?beneficiary_id=eq."+curBen.id+"&active=eq.true&select=goal_code,sort,created_at&order=sort.asc");
+  const asmtAll = await api("assessments?beneficiary_id=eq."+curBen.id+"&created_at=gte."+scaleFrom+"&select=goal_code,level,created_at,source&order=created_at.desc&limit=2000");
   const titles = {}; bank.forEach(g=>titles[g.code]=g.title);
-  const byGoal = {};
-  prog.forEach(p=>{ (byGoal[p.goal_code]=byGoal[p.goal_code]||[]).push(p); });
+  const days=[]; for(let i=TREND_DAYS-1;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); days.push(dayKey(d)); }
+  const tk = days[days.length-1];
+  const byGD = {}; prog.forEach(p=>{ const k=p.goal_code+"|"+dayKey(p.completed_at); (byGD[k]=byGD[k]||[]).push(p); });
+  const ovrD = {}, gD = {};
+  asmtAll.forEach(a=>{ const k=a.goal_code+"|"+dayKey(a.created_at); const M=a.source==="specialist"?ovrD:gD; if(!(k in M)) M[k]=a.level; });
+  const asgFrom = {}; (asg||[]).forEach(x=>{ const k=dayKey(x.created_at); if(!(x.goal_code in asgFrom)||k<asgFrom[x.goal_code]) asgFrom[x.goal_code]=k; });
   const codes = []; (asg||[]).forEach(x=>{ if(codes.indexOf(x.goal_code)<0) codes.push(x.goal_code); });
-  Object.keys(byGoal).forEach(c=>{ if(codes.indexOf(c)<0) codes.push(c); });
+  prog.forEach(p=>{ if(dayKey(p.completed_at)===tk && codes.indexOf(p.goal_code)<0) codes.push(p.goal_code); });
   const todayStr = today.toLocaleDateString("ar-SA");
   let html = '<div class="dscale"><b>مقياس التقييم (٠–٤)</b>'+LV.map((t,i)=>'<span style="--c:'+LVC[i]+'"><i>'+i+'</i>'+t+'</span>').join('')+'</div>';
-  const sc = {};
-  if(!codes.length) html += '<p class="muted">لا توجد أهداف مضافة ولا نشاط مسجل اليوم ('+todayStr+').</p>';
-  html += '<div class="dgrid">';
+  const sc = {}, alerts = [], flags = [];
+  let cards = "";
   codes.forEach(code=>{
-    const r = scoreGoal(byGoal[code]); r.auto=r.lv; if(code in ovr){ r.lv=ovr[code]; r.manual=true; } if(code in gRate) r.g=gRate[code]; sc[code]=r;
-    html += '<div class="dcard" style="--c:'+LVC[r.lv]+'"><div class="dtop"><div class="dbadge" dir="ltr">'+r.lv+'<small>/4</small></div><div class="dttl">'+esc(titles[code]||code)+'</div></div>'+
+    const series = days.map(dk=>{
+      const k=code+"|"+dk, rows=byGD[k];
+      if(k in ovrD) return ovrD[k];
+      if(rows) return scoreGoal(rows).lv;
+      return null;
+    });
+    const r = scoreGoal(byGD[code+"|"+tk]); r.auto=r.lv; const ok=code+"|"+tk;
+    if(ok in ovrD){ r.lv=ovrD[ok]; r.manual=true; }
+    if(ok in gD) r.g=gD[ok];
+    sc[code]=r;
+    // alert: last 3 calendar days (today counts only if it has activity); no activity = 0; only days since goal was assigned
+    let chk = days.slice(); if(series[series.length-1]==null) chk.pop();
+    const last3 = chk.slice(-3), idx = last3.map(dk=>days.indexOf(dk));
+    const since = asgFrom[code];
+    const eligible = last3.length===3 && (since==null || since<=last3[0] || (since && byGD[code+"|"+last3[0]]));
+    const low = eligible && idx.every(i=>(series[i]==null?0:series[i])<=1);
+    const gap = (r.g!=null && Math.abs(r.g-r.auto)>=2);
+    if(low) alerts.push(code); if(gap) flags.push(code);
+    cards += '<div class="dcard'+(low?' alert':'')+'" style="--c:'+LVC[r.lv]+'"><div class="dtop"><div class="dbadge" dir="ltr">'+r.lv+'<small>/4</small></div><div class="dttl">'+esc(titles[code]||code)+'</div></div>'+
       '<div class="dlvl">'+LV[r.lv]+(r.manual?' <small>(تعديل المختص، التلقائي '+r.auto+')</small>':'')+'</div>'+
       '<div class="dbar">'+[0,1,2,3,4].map(i=>'<span'+(i<=r.lv?' class="on"':'')+'></span>').join('')+'</div>'+
       '<div class="dstats"><span>أنشطة منجزة <b>'+r.done+'/'+TOTAL_ACT+'</b></span><span>من أول محاولة <b>'+r.ft+'</b></span><span>أخطاء <b>'+r.wrong+'</b></span>'+(r.g!=null?'<span>تقييم ولي الأمر <b>'+r.g+'</b></span>':'')+'</div>'+
+      '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series)+'</div>'+
+      (low?'<div class="dwarn">⚠ التقييم ٠ أو ١ لثلاثة أيام متتالية. يُنصح بتغيير الهدف أو تبسيطه.</div>':'')+
+      (gap?'<div class="dwarn gap">⚑ فرق كبير بين تقييم ولي الأمر ('+r.g+') والتقييم التلقائي ('+r.auto+'). يُنصح بمراجعته.</div>':'')+
       '<div class="dov">تعديل التقييم: '+[0,1,2,3,4].map(i=>'<button type="button" data-g="'+esc(code)+'" data-l="'+i+'" class="ovb'+(r.manual&&r.lv===i?' sel':'')+'">'+i+'</button>').join('')+(r.manual?'<button type="button" data-g="'+esc(code)+'" data-l="-1" class="ovb rst">إلغاء التعديل</button>':'')+'</div></div>';
   });
-  html += '</div><p class="muted" style="margin-top:8px;font-size:.78rem">التقييم محسوب تلقائيًا من نتائج الأنشطة اليوم (عدد الأنشطة المنجزة ونسبة الإجابة من أول محاولة).</p>';
-  if(asmt.length){
-    html += '<h2 style="margin-top:12px">ملاحظات ولي الأمر</h2>';
-    asmt.slice(0,10).forEach(a=>{ html += '<div class="prog-row">'+esc(titles[a.goal_code]||a.goal_code)+' — '+a.level+' ('+(LV[a.level]||"")+')</div>'; });
-  }
+  if(alerts.length) html += '<div class="dalert">⚠ '+alerts.length+' هدف بتقييم ٠ أو ١ لثلاثة أيام متتالية: '+alerts.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
+  if(flags.length) html += '<div class="dalert gap">⚑ '+flags.length+' هدف فيه فرق ٢ أو أكثر بين ولي الأمر والتقييم التلقائي: '+flags.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
+  if(!codes.length) html += '<p class="muted">لا توجد أهداف مضافة ولا نشاط مسجل اليوم ('+todayStr+').</p>';
+  html += '<div class="dgrid">'+cards+'</div><p class="muted" style="margin-top:8px;font-size:.78rem">التقييم محسوب تلقائيًا من نتائج الأنشطة اليوم (عدد الأنشطة المنجزة ونسبة الإجابة من أول محاولة). الخط البياني يعرض آخر '+TREND_DAYS+' يومًا، والأيام بلا نشاط تظهر فارغة.</p>';
   $("dailyBody").innerHTML = html;
   $("dailyBody").querySelectorAll(".ovb").forEach(b=>{ b.onclick=()=>setOverride(b.dataset.g, +b.dataset.l); });
-  $("dailyBody").dataset.text = buildDailyText(codes, sc, titles, asmt, todayStr);
+  $("dailyBody").dataset.text = buildDailyText(codes, sc, titles, [], todayStr, alerts, flags);
 }
-function buildDailyText(codes, sc, titles, asmt, todayStr){
+function buildDailyText(codes, sc, titles, asmt, todayStr, alerts, flags){
   let t = "بطاقة اليوم ("+todayStr+") — "+benName(curBen)+"\n";
   if(!codes.length) t += "لا نشاط مسجل اليوم.\n";
   codes.forEach(code=>{ const r=sc[code]; t += "• "+(titles[code]||code)+": التقييم "+r.lv+"/4 ("+LV[r.lv]+")"+(r.manual?" [تعديل المختص]":"")+" — أنشطة "+r.done+"/"+TOTAL_ACT+"، من أول محاولة "+r.ft+"، أخطاء "+r.wrong+"\n"; });
+  (alerts||[]).forEach(c=>{ t += "⚠ "+(titles[c]||c)+": تقييم ٠ أو ١ لثلاثة أيام متتالية، يُنصح بتغيير الهدف أو تبسيطه\n"; });
+  (flags||[]).forEach(c=>{ t += "⚑ "+(titles[c]||c)+": فرق كبير بين تقييم ولي الأمر والتقييم التلقائي\n"; });
   if(asmt.length){ t += "ملاحظات ولي الأمر:\n"; asmt.slice(0,10).forEach(a=>{ t += "• "+(titles[a.goal_code]||a.goal_code)+": مستوى "+a.level+"\n"; }); }
   const gc = curBen && curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
   if(gc) t += "رابط الأنشطة: "+guardianUrl(gc)+"\n";
