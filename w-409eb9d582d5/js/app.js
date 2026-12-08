@@ -292,10 +292,8 @@ function renderGoalIntro(g){
 
   var gd=el("div","section");
   gd.appendChild(el("h3",null,ic("people",22)+" إرشادات ولي الأمر — "+g.title));
-  [["ما أهمية هذا الهدف؟",g.guidance.why],["كيف أدرّب في المنزل؟",g.guidance.home],["الأدوات المطلوبة",g.guidance.tools],["تقديم المساعدة وتقليلها تدريجيًا",g.guidance.help],["كيف أعزّز المستفيد؟",g.guidance.praise],["أمثلة لأنشطة منزلية",g.guidance.examples]].forEach(function(kv){
-    gd.appendChild(el("p",null,"<b>"+kv[0]+":</b> "+kv[1]));
-  });
-  gd.appendChild(el("p",null,"<b>تنبيه:</b> "+g.guidance.note));
+  var gpairs=[["ما أهمية هذا الهدف؟",g.guidance.why],["كيف أدرّب في المنزل؟",g.guidance.home],["الأدوات المطلوبة",g.guidance.tools],["تقديم المساعدة وتقليلها تدريجيًا",g.guidance.help],["كيف أعزّز المستفيد؟",g.guidance.praise],["أمثلة لأنشطة منزلية",g.guidance.examples],["تنبيه",g.guidance.note]].filter(function(kv){ return kv[1]!==undefined && kv[1]!==null && String(kv[1]).trim()!==""; });
+  gpairs.forEach(function(kv){ gd.appendChild(el("p",null,"<b>"+kv[0]+":</b> "+kv[1])); });
   if(g.criterion) gd.appendChild(el("p",null,"<b>المعيار:</b> يُتقن الهدف "+g.criterion));
   if(g.steps&&g.steps.length){ var ol=el("ol",null,g.steps.map(function(st){return "<li>"+st+"</li>";}).join("")); gd.appendChild(el("p",null,"<b>خطوات الهدف:</b>")); gd.appendChild(ol); }
   if(g.video){ var vw=el("div","video-wrap"); var vd=el("video"); vd.controls=true; vd.setAttribute("playsinline",""); vd.preload="metadata"; vd.src="assets/video/"+g.video; vd.style.width="100%"; vd.style.borderRadius="14px"; vd.onerror=function(){ vw.innerHTML="<div class=\"result-row\">"+ic("film",16)+" <span>الفيديو التوضيحي</span><b>يُضاف قريبًا</b></div>"; }; vw.appendChild(vd); gd.appendChild(vw); } else gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>يُضاف قريبًا</b>"));

@@ -143,14 +143,23 @@ function renderBens(){
   });
 }
 
+function guardianUrl(code){ return new URL("index.html?g="+encodeURIComponent(code), location.href).href; }
+function copyText(t){
+  if(navigator.clipboard && window.isSecureContext){ return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t)); }
+  return fallbackCopy(t);
+}
+function fallbackCopy(t){
+  return new Promise(res=>{ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); res(); });
+}
 async function selectBen(id){
   curBen = bens.find(b=>b.id===id);
   renderBens();
   const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
-  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr>?g=" + esc(code) + "</b> ") : "";
+  const gurl = code ? guardianUrl(code) : "";
+  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr style=\"word-break:break-all\">" + esc(gurl) + "</b> ") : "";
   if(code){
-    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرمز";
-    c.onclick = ()=>{ navigator.clipboard.writeText(code).then(()=>toast("تم نسخ الرمز")); };
+    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرابط";
+    c.onclick = ()=>{ copyText(gurl).then(()=>toast("تم نسخ الرابط الكامل")); };
     $("glinkRow").appendChild(c);
   }
   // current week assignments
@@ -263,6 +272,8 @@ function buildDailyText(byGoal, titles, asmt, todayStr){
     t += "• "+(titles[code]||code)+": "+rows.length+" نشاطًا، من أول محاولة "+rows.filter(r=>r.first_try).length+"/"+rows.length+"، أخطاء "+rows.reduce((s,r)=>s+r.wrong,0)+"\n";
   });
   if(asmt.length){ t += "تقييمات ولي الأمر:\n"; asmt.slice(0,10).forEach(a=>{ t += "• "+(titles[a.goal_code]||a.goal_code)+": مستوى "+a.level+"\n"; }); }
+  const gc = curBen && curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
+  if(gc) t += "رابط الأنشطة: "+guardianUrl(gc)+"\n";
   return t;
 }
 
@@ -290,7 +301,7 @@ async function deleteLog(){
 $("loginBtn").onclick = login;
 $("logoutBtn").onclick = ()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
 $("saveWeekBtn").onclick = saveWeek;
-$("copyDailyBtn").onclick = ()=>{ navigator.clipboard.writeText($("dailyBody").dataset.text||"").then(()=>toast("تم نسخ الملخص")); };
+$("copyDailyBtn").onclick = ()=>{ copyText($("dailyBody").dataset.text||"").then(()=>toast("تم نسخ الملخص")); };
 $("exportBtn").onclick = exportLog;
 $("deleteBtn").onclick = deleteLog;
 
