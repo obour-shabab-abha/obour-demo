@@ -34,6 +34,14 @@
   #toast span { background: #12332e; color: #fff; padding: 8px 18px; border-radius: 99px; font-size: .88rem; }
   .hidden { display: none !important; }
   textarea { width: 100%; min-height: 120px; border: 1.5px solid #cbd5d1; border-radius: 10px; padding: 10px; font-size: .9rem; }
+  body:has(#loginCard:not(.hidden)) { background: linear-gradient(160deg,#0d9488 0%,#14b8a6 45%,#f0f4f3 45%); }
+  #loginCard { max-width: 400px; margin: 7vh auto 0; padding: 28px 22px 22px; text-align: center; border-radius: 20px; box-shadow: 0 10px 30px rgba(13,60,55,.18); }
+  #loginCard .lg-logo { width: 84px; height: 84px; border-radius: 22px; background:#fff; padding:8px; margin: -62px auto 10px; display:block; box-shadow: 0 4px 14px rgba(0,0,0,.15); object-fit: contain; }
+  #loginCard h2 { font-size: 1.3rem; margin-bottom: 4px; }
+  #loginCard .lg-sub { color:#6b7f7a; font-size:.85rem; margin-bottom: 18px; }
+  #loginCard input { text-align: start; background:#f6faf9; }
+  #loginCard input:focus { outline: 2px solid #0d9488; background:#fff; }
+  #loginCard #loginBtn { width: 100%; padding: 13px; font-size: 1.05rem; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -43,7 +51,9 @@
 </header>
 <main>
   <div id="loginCard" class="card hidden">
+    <img class="lg-logo" src="assets/img/logo.png" alt="عبور">
     <h2>تسجيل الدخول</h2>
+    <p class="lg-sub">لوحة المختص · عبور للرعاية والتأهيل</p>
     <input type="email" id="email" placeholder="البريد الإلكتروني" dir="ltr">
     <input type="password" id="password" placeholder="كلمة المرور">
     <button id="loginBtn">دخول</button>
@@ -85,6 +95,7 @@
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
+<script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
 const SUPA = "https://fxspmllbukzfzdpsmdwt.supabase.co";
