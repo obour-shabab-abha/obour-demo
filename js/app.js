@@ -313,7 +313,8 @@ function swatch(cid){
   if(cid==="white") b.style.border="4px solid #cfd8dc";
   return b;
 }
-function textTile(label){ var b=el("button","choice txt",label); return b; }
+function iconHTML(label){ return "<span class='cicon'>"+CICON(label)+"</span>"; }
+function textTile(label){ var b=el("button","choice txt has-icon",iconHTML(label)+"<span class='ctxt'></span>"); b.querySelector(".ctxt").textContent=label; return b; }
 function imgTile(src, alt){
   var b=el("button","choice"); b.appendChild(img(src,alt)); return b;
 }
@@ -414,7 +415,8 @@ function buildPairs(act, stage, card, correct, wrong){
   var rights=shuffle(act.pairs);
   act.pairs.forEach(function(p, i){
     var lb;
-    if(act.kind==="num-qty"||act.kind==="text") lb=el("button","tile",p.a);
+    if(act.kind==="num-qty") lb=el("button","tile",p.a);
+    else if(act.kind==="text"){ lb=el("button","tile icon-tile",iconHTML(p.a)+"<span class='ctxt'></span>"); lb.querySelector(".ctxt").textContent=p.a; }
     else if(act.kind==="animal-habitat"){ var an=animalById(p.a); lb=el("button","tile"); lb.appendChild(img(an.img,an.name)); }
     else { var tl=toolById(p.a); lb=el("button","tile"); lb.appendChild(img(tl.img,tl.name)); }
     lb.dataset.k=i;
@@ -435,6 +437,7 @@ function buildPairs(act, stage, card, correct, wrong){
       rb.appendChild(box);
     }
     else if(act.kind==="animal-habitat") rb=habitatCard(p.b);
+    else if(act.kind==="text"){ rb=el("button","tile icon-tile",iconHTML(p.b)+"<span class='ctxt'></span>"); rb.querySelector(".ctxt").textContent=p.b; }
     else rb=el("button","tile","<span style='font-size:1rem'>"+p.b+"</span>");
     rb.dataset.k=i;
     rb.onclick=function(){
@@ -498,7 +501,7 @@ function buildSequence(act, stage, card, correct, wrong){
   var tray=el("div","tray");
   var pool=shuffle(act.items);
   pool.forEach(function(d){
-    var t=el("button","tile",d);
+    var t=el("button","tile icon-tile",iconHTML(d)+"<span class='ctxt'></span>"); t.querySelector(".ctxt").textContent=d;
     t.onclick=function(){
       var expected=act.items[order.length];
       if(d===expected){
@@ -523,7 +526,7 @@ function buildMissing(act, stage, card, correct, wrong){
   card.appendChild(row);
   var ch=el("div","choices");
   shuffle(act.choices).forEach(function(d){
-    var b=digitTile(d);
+    var b=(act.kind==="text"?textTile(d):digitTile(d));
     if(d===act.answer) b.dataset.correct="1";
     b.onclick=function(){
       if(d===act.answer){ b.classList.add("correct"); row.querySelector(".seq-slot:not(.filled)").textContent=d; row.querySelector(".seq-slot:not(.filled)").classList.add("filled"); correct(); }
@@ -579,7 +582,7 @@ function buildSort(act, stage, card, correct, wrong){
   act.bins.forEach(function(bid){
     var bin=el("div","bin");
     var label, emoji=ic("pin",18);
-    if(act.kind==="text"){ label=bid[1]; bin.dataset.tid=bid[0]; }
+    if(act.kind==="text"){ label=bid[1]; bin.dataset.tid=bid[0]; emoji=CICON(bid[1]); }
     else if(act.kind==="color-obj"){ var c=colorById(bid); label=c.name; bin.style.borderColor=c.hex; bin.style.background=c.hex+"22"; }
     else if(act.kind==="animal-habitat"){ var h=habitatById(bid); label=h.name; emoji=ic(h.icon,18); }
     else { var p=placeById(bid); label=p.name; emoji=ic(p.icon,18); }
@@ -607,7 +610,7 @@ function buildSort(act, stage, card, correct, wrong){
   }
   shuffle(act.items).forEach(function(iid){
     var t=el("button","tile");
-    if(act.kind==="text"){ t.textContent=iid[0]; t.dataset.tbin=iid[1]; t.dataset.item=iid[0]; }
+    if(act.kind==="text"){ t.classList.add("icon-tile"); t.innerHTML=iconHTML(iid[0])+"<span class='ctxt'></span>"; t.querySelector(".ctxt").textContent=iid[0]; t.dataset.tbin=iid[1]; t.dataset.item=iid[0]; }
     else { var node;
     if(act.kind==="color-obj") node=objectById(iid); else if(act.kind==="animal-habitat") node=animalById(iid); else node=toolById(iid);
     t.appendChild(img(node.img,node.name));

@@ -154,3 +154,11 @@ audio{display:none}
 .choice.txt.correct{border-color:#2e9e6b;background:#e8f8ef}
 .video-wrap{margin:10px 0}
 .seq-row .seq-slot{max-width:220px;overflow:hidden;font-size:.85rem}
+
+/* أيقونات الاختيارات */
+.choice.txt.has-icon{flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.choice.txt .cicon svg,.tile.icon-tile .cicon svg{display:block;margin:0 auto}
+.choice.txt .cicon svg{width:44px;height:44px}
+.tile.icon-tile{display:flex;align-items:center;gap:8px;justify-content:flex-start}
+.tile.icon-tile .cicon svg{width:30px;height:30px;flex:none}
+.bin h4 .cicon svg,.bin h4 svg{width:26px;height:26px;vertical-align:-7px}
