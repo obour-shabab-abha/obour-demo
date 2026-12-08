@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المختص - عبور</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: #f0f4f3; color: #12332e; min-height: 100vh; }
+  header { background: #0d9488; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.15rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size: 1.05rem; margin-bottom: 10px; color: #0d9488; }
+  button { cursor: pointer; border: none; border-radius: 10px; padding: 10px 16px; font-size: .95rem; font-weight: 700; background: #0d9488; color: #fff; }
+  button.ghost { background: #e6f4f2; color: #0d9488; }
+  button.danger { background: #dc2626; }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=email], input[type=password], input[type=text] { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5d1; border-radius: 10px; font-size: 1rem; margin-bottom: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ben-btn { background: #fff; color: #12332e; border: 2px solid #0d9488; }
+  .ben-btn.sel { background: #0d9488; color: #fff; }
+  .muted { color: #6b7f7a; font-size: .85rem; }
+  .station { border: 1px solid #e2e8e6; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .station > summary { padding: 10px 12px; font-weight: 700; background: #f6faf9; cursor: pointer; }
+  .domain { padding: 6px 12px; }
+  .domain > summary { font-weight: 600; color: #115e59; cursor: pointer; padding: 4px 0; }
+  .goal-item { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0 5px 8px; font-size: .9rem; }
+  .goal-item input { margin-top: 4px; }
+  .flag { color: #b45309; font-size: .75rem; }
+  .prog-row { padding: 6px 0; border-bottom: 1px solid #eef2f1; font-size: .92rem; }
+  .pill { display: inline-block; background: #e6f4f2; color: #0d9488; border-radius: 99px; padding: 2px 10px; font-size: .78rem; font-weight: 700; margin-inline-start: 6px; }
+  #toast { position: fixed; bottom: 18px; inset-inline: 0; text-align: center; pointer-events: none; }
+  #toast span { background: #12332e; color: #fff; padding: 8px 18px; border-radius: 99px; font-size: .88rem; }
+  .hidden { display: none !important; }
+  textarea { width: 100%; min-height: 120px; border: 1.5px solid #cbd5d1; border-radius: 10px; padding: 10px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة المختص — عبور للرعاية والتأهيل</h1>
+  <button id="logoutBtn" class="ghost hidden">خروج</button>
+</header>
+<main>
+  <div id="loginCard" class="card hidden">
+    <h2>تسجيل الدخول</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني" dir="ltr">
+    <input type="password" id="password" placeholder="كلمة المرور">
+    <button id="loginBtn">دخول</button>
+    <p id="loginErr" class="muted" style="color:#dc2626"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <h2>المستفيدون</h2>
+      <div class="row" id="benList"></div>
+      <p class="muted" id="glinkRow" style="margin-top:8px"></p>
+    </div>
+
+    <div class="card" id="weekCard">
+      <h2>اختيار أهداف الأسبوع</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="weekLabel" style="max-width:220px" placeholder="مسمى الأسبوع">
+        <input type="text" id="weekNo" style="max-width:90px" placeholder="رقمه" inputmode="numeric">
+        <span class="muted" id="pickCount"></span>
+      </div>
+      <div id="bankTree"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="saveWeekBtn">حفظ أهداف الأسبوع</button>
+        <span class="muted" id="curWeek"></span>
+      </div>
+    </div>
+
+    <div class="card" id="dailyCard">
+      <h2>بطاقة اليوم</h2>
+      <div id="dailyBody"><p class="muted">لا بيانات بعد.</p></div>
+      <div class="row" style="margin-top:10px">
+        <button id="copyDailyBtn" class="ghost">نسخ الملخص</button>
+        <button id="exportBtn" class="ghost">تصدير السجل</button>
+        <button id="deleteBtn" class="danger">حذف سجل التقدم</button>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="toast" class="hidden"><span></span></div>
+<script>
+"use strict";
+const SUPA = "https://fxspmllbukzfzdpsmdwt.supabase.co";
+const PK = "sb_publishable_GNzU0XiNqiKMpE4_3xor8g_H3PQzXTH";
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("obour_sp_token") || "";
+let bens = [], bank = [], curBen = null, picks = new Set();
+
+function toast(t){ const d=$("toast"); d.querySelector("span").textContent=t; d.classList.remove("hidden"); setTimeout(()=>d.classList.add("hidden"),2200); }
+function hdrs(){ return { "apikey": PK, "Authorization": "Bearer " + token, "Content-Type": "application/json" }; }
+async function api(path, opts){
+  const r = await fetch(SUPA + "/rest/v1/" + path, Object.assign({ headers: hdrs() }, opts||{}));
+  if(r.status === 204) return null;
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw (j && (j.message||j.hint)) || ("خطأ " + r.status);
+  return j;
+}
+function esc(s){ const d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; }
+
+async function login(){
+  $("loginErr").textContent = "";
+  try{
+    const r = await fetch(SUPA + "/auth/v1/token?grant_type=password", {
+      method: "POST", headers: { "apikey": PK, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value })
+    });
+    const j = await r.json();
+    if(!r.ok) throw j.error_description || j.msg || "بيانات الدخول غير صحيحة";
+    token = j.access_token;
+    sessionStorage.setItem("obour_sp_token", token);
+    boot();
+  }catch(e){ $("loginErr").textContent = String(e); }
+}
+
+async function boot(){
+  $("loginCard").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  bens = await api("beneficiaries?active=eq.true&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
+  bank = await api("bank_goals?select=code,title,needs_text_review,domains(title,sort,stations(name,sort))&order=code.asc");
+  renderBens();
+  renderBank();
+  if(bens[0]) selectBen(bens[0].id);
+}
+
+function benName(b){ return [b.first_name, b.father_name].filter(Boolean).join(" "); }
+
+function renderBens(){
+  const w = $("benList"); w.innerHTML = "";
+  bens.forEach(b => {
+    const btn = document.createElement("button");
+    btn.className = "ben-btn" + (curBen && curBen.id===b.id ? " sel" : "");
+    btn.textContent = benName(b);
+    btn.onclick = () => selectBen(b.id);
+    w.appendChild(btn);
+  });
+}
+
+async function selectBen(id){
+  curBen = bens.find(b=>b.id===id);
+  renderBens();
+  const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
+  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr>?g=" + esc(code) + "</b> ") : "";
+  if(code){
+    const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرمز";
+    c.onclick = ()=>{ navigator.clipboard.writeText(code).then(()=>toast("تم نسخ الرمز")); };
+    $("glinkRow").appendChild(c);
+  }
+  // current week assignments
+  const asg = await api("assignments?beneficiary_id=eq."+id+"&active=eq.true&select=goal_code,week_label,week_no,sort&order=sort.asc");
+  picks = new Set(asg.map(a=>a.goal_code));
+  if(asg[0]){ $("weekLabel").value = asg[0].week_label; $("weekNo").value = asg[0].week_no; $("curWeek").textContent = "الحالي: "+asg.length+" أهداف ("+asg[0].week_label+")"; }
+  else { $("curWeek").textContent = "لا أهداف مسندة بعد"; }
+  renderBankChecks();
+  renderDaily();
+}
+
+function renderBank(){
+  const tree = $("bankTree"); tree.innerHTML = "";
+  const byStation = {};
+  bank.forEach(g=>{
+    const st = g.domains && g.domains.stations ? g.domains.stations.name : "أخرى";
+    const stSort = g.domains && g.domains.stations ? g.domains.stations.sort : 99;
+    const dm = g.domains ? g.domains.title : "";
+    const dmSort = g.domains ? g.domains.sort : 99;
+    (byStation[st] = byStation[st] || {sort:stSort, domains:{}}).domains[dm] =
+      (byStation[st].domains[dm]) || {sort:dmSort, goals:[]};
+    byStation[st].domains[dm].goals.push(g);
+  });
+  Object.entries(byStation).sort((a,b)=>a[1].sort-b[1].sort).forEach(([st, sv])=>{
+    const ds = document.createElement("details"); ds.className="station";
+    const sum = document.createElement("summary"); sum.textContent = st; ds.appendChild(sum);
+    Object.entries(sv.domains).sort((a,b)=>a[1].sort-b[1].sort).forEach(([dm, dv])=>{
+      const dd = document.createElement("details"); dd.className="domain";
+      const dsum = document.createElement("summary"); dsum.textContent = dm; dd.appendChild(dsum);
+      dv.goals.forEach(g=>{
+        const lab = document.createElement("label"); lab.className="goal-item";
+        const cb = document.createElement("input"); cb.type="checkbox"; cb.dataset.code=g.code;
+        cb.onchange = ()=>{ cb.checked ? picks.add(g.code) : picks.delete(g.code); updCount(); };
+        const sp = document.createElement("span");
+        sp.innerHTML = esc(g.title) + (g.needs_text_review ? ' <span class="flag">(مراجعة نص)</span>' : '');
+        lab.appendChild(cb); lab.appendChild(sp);
+        dd.appendChild(lab);
+      });
+      ds.appendChild(dd);
+    });
+    tree.appendChild(ds);
+  });
+}
+function renderBankChecks(){
+  document.querySelectorAll("#bankTree input[type=checkbox]").forEach(cb=>{ cb.checked = picks.has(cb.dataset.code); });
+  updCount();
+}
+function updCount(){ $("pickCount").textContent = "المحدد: " + picks.size; }
+
+async function saveWeek(){
+  if(!curBen) return;
+  const label = $("weekLabel").value.trim() || "الأسبوع الجديد";
+  const no = parseInt($("weekNo").value, 10) || 0;
+  const btn = $("saveWeekBtn"); btn.disabled = true;
+  try{
+    await api("assignments?beneficiary_id=eq."+curBen.id+"&active=eq.true", { method:"PATCH", body: JSON.stringify({ active:false }) });
+    const rows = [...picks].map((c,i)=>({ beneficiary_id: curBen.id, week_label: label, week_no: no, goal_code: c, sort: i+1 }));
+    if(rows.length) await api("assignments", { method:"POST", body: JSON.stringify(rows) });
+    toast("تم حفظ " + rows.length + " أهداف");
+    selectBen(curBen.id);
+  }catch(e){ toast("خطأ: " + e); }
+  btn.disabled = false;
+}
+
+async function renderDaily(){
+  if(!curBen) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const prog = await api("progress?beneficiary_id=eq."+curBen.id+"&completed_at=gte."+today.toISOString()+"&select=goal_code,activity_id,first_try,wrong,completed_at&order=completed_at.asc");
+  const asmt = await api("assessments?beneficiary_id=eq."+curBen.id+"&select=goal_code,level,created_at&order=created_at.desc");
+  const titles = {}; bank.forEach(g=>titles[g.code]=g.title);
+  const byGoal = {};
+  prog.forEach(p=>{ (byGoal[p.goal_code]=byGoal[p.goal_code]||[]).push(p); });
+  let html = "";
+  const todayStr = today.toLocaleDateString("ar-SA");
+  if(!prog.length) html = '<p class="muted">لا يوجد نشاط مسجل اليوم ('+todayStr+').</p>';
+  Object.entries(byGoal).forEach(([code, rows])=>{
+    const first = rows.filter(r=>r.first_try).length;
+    html += '<div class="prog-row"><b>'+esc(titles[code]||code)+'</b> — أنجز '+rows.length+' نشاطًا'+
+      ' <span class="pill">من أول محاولة: '+first+'/'+rows.length+'</span>'+
+      ' <span class="pill">أخطاء: '+rows.reduce((s,r)=>s+r.wrong,0)+'</span></div>';
+  });
+  if(asmt.length){
+    html += '<h2 style="margin-top:10px">تقييمات ولي الأمر</h2>';
+    asmt.slice(0,10).forEach(a=>{ html += '<div class="prog-row">'+esc(titles[a.goal_code]||a.goal_code)+' — المستوى '+a.level+'</div>'; });
+  }
+  $("dailyBody").innerHTML = html;
+  $("dailyBody").dataset.text = buildDailyText(byGoal, titles, asmt, todayStr);
+}
+function buildDailyText(byGoal, titles, asmt, todayStr){
+  let t = "ملخص اليوم ("+todayStr+") — "+benName(curBen)+"\n";
+  const ks = Object.keys(byGoal);
+  if(!ks.length) t += "لا نشاط مسجل اليوم.\n";
+  ks.forEach(code=>{
+    const rows = byGoal[code];
+    t += "• "+(titles[code]||code)+": "+rows.length+" نشاطًا، من أول محاولة "+rows.filter(r=>r.first_try).length+"/"+rows.length+"، أخطاء "+rows.reduce((s,r)=>s+r.wrong,0)+"\n";
+  });
+  if(asmt.length){ t += "تقييمات ولي الأمر:\n"; asmt.slice(0,10).forEach(a=>{ t += "• "+(titles[a.goal_code]||a.goal_code)+": مستوى "+a.level+"\n"; }); }
+  return t;
+}
+
+async function exportLog(){
+  if(!curBen) return;
+  const prog = await api("progress?beneficiary_id=eq."+curBen.id+"&select=goal_code,activity_id,first_try,wrong,completed_at&order=completed_at.asc");
+  const blob = new Blob([JSON.stringify({beneficiary: benName(curBen), exported_at: new Date().toISOString(), progress: prog}, null, 1)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "progress-"+curBen.token+".json"; a.click();
+  toast("تم التصدير");
+}
+async function deleteLog(){
+  if(!curBen) return;
+  if($("deleteBtn").dataset.arm !== "1"){
+    $("deleteBtn").dataset.arm = "1";
+    $("deleteBtn").textContent = "تأكيد الحذف النهائي؟";
+    setTimeout(()=>{ $("deleteBtn").dataset.arm=""; $("deleteBtn").textContent="حذف سجل التقدم"; }, 4000);
+    return;
+  }
+  await api("progress?beneficiary_id=eq."+curBen.id, { method:"DELETE" });
+  $("deleteBtn").dataset.arm=""; $("deleteBtn").textContent="حذف سجل التقدم";
+  toast("تم حذف السجل"); renderDaily();
+}
+
+$("loginBtn").onclick = login;
+$("logoutBtn").onclick = ()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
+$("saveWeekBtn").onclick = saveWeek;
+$("copyDailyBtn").onclick = ()=>{ navigator.clipboard.writeText($("dailyBody").dataset.text||"").then(()=>toast("تم نسخ الملخص")); };
+$("exportBtn").onclick = exportLog;
+$("deleteBtn").onclick = deleteLog;
+
+if(token){ boot().catch(()=>{ sessionStorage.removeItem("obour_sp_token"); token=""; $("loginCard").classList.remove("hidden"); }); }
+else $("loginCard").classList.remove("hidden");
+</script>
+</body>
+</html>
