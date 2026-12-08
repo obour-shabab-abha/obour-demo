@@ -321,7 +321,13 @@ function renderActivity(g, idx){
   root.appendChild(sc);
 
   var st={wrong:0, answered:false};
-  laterPlay(function(){ playClip(act.ins); },350);
+  laterPlay(function(){
+    if(curAudio && !curAudio.paused){
+      var a = curAudio, gen = audioGen;
+      var h = function(){ a.removeEventListener("ended", h); if(gen === audioGen) playClip(act.ins); };
+      a.addEventListener("ended", h);
+    } else playClip(act.ins);
+  },350);
 
   function record(){
     var prev=store.prog[act.id]||{};
