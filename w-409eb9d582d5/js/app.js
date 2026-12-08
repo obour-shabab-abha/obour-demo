@@ -141,6 +141,9 @@ gear:"<path d='M4 7h16M4 12h16M4 17h16' fill='none' stroke='currentColor' stroke
 play:"<path d='M8 5v14l11-7z'/>",
 refresh:"<path d='M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z'/>",
 check:"<path d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/>",
+heart:"<path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/>",
+sun:"<circle cx='12' cy='12' r='4.5'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1' stroke='currentColor' stroke-width='2' stroke-linecap='round' fill='none'/>",
+cal:"<path d='M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z'/>",
 star:"<path d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z'/>",
 trophy:"<path d='M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.8C5.8 10.4 5 9.3 5 8zm14 0c0 1.3-.8 2.4-2 2.8V7h2z'/>",
 doc:"<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2 4 4h-4V4z'/>",
@@ -180,6 +183,12 @@ function goalById(id){ return PKG.goals.filter(function(g){return g.id===id;})[0
 function totalActs(){ var n=0; PKG.goals.forEach(function(g){ n+=g.activities.length; }); return n; }
 function doneActs(){ var n=0; PKG.goals.forEach(function(g){ g.activities.forEach(function(a){ if(store.prog[a.id] && store.prog[a.id].done) n++; }); }); return n; }
 function goalDone(g){ return g.activities.filter(function(a){ return store.prog[a.id] && store.prog[a.id].done; }).length; }
+function goalWeekStats(g){
+  var pre="g"+g.code+"-", wd=weekDates(), n=(g.allActivities||g.activities).length, s={done:0,total:0,first:0,retry:0,wrong:0};
+  wd.forEach(function(dt,di){ s.total += (di===4)? n : Math.ceil(n/2); });
+  Object.keys(store.prog).forEach(function(k){ var p=store.prog[k]; if(k.indexOf(pre)!==0||!p||!p.done) return; var at=k.indexOf("@"); if(at<0) return; if(wd.indexOf(k.slice(at+1,at+11))<0) return; s.done++; if(p.firstTry) s.first++; else s.retry++; s.wrong+=(p.wrong||0); });
+  return s;
+}
 function goalStats(g){
   var s={done:0,total:g.activities.length,first:0,retry:0,wrong:0};
   g.activities.forEach(function(a){ var p=store.prog[a.id]; if(p&&p.done){ s.done++; if(p.firstTry) s.first++; else s.retry++; s.wrong+=(p.wrong||0);} });
@@ -247,7 +256,7 @@ function renderHome(){
     var msg = ROT.off ? "اليوم "+dn+" إجازة، نشوفك يوم الأحد بإذن الله. هذا تقدمك هذا الأسبوع."
       : (ROT.set==="ALL" ? "اليوم "+dn+": يوم المراجعة. نتدرب على كل الأنشطة ونشوف تقدمنا هذا الأسبوع."
       : "اليوم "+dn+": أنشطة المجموعة "+(ROT.set==="A"?"الأولى":"الثانية")+". الأنشطة تتغير كل يومين، ويوم الخميس نراجع الكل.");
-    var rb2=el("div","section"); rb2.appendChild(el("h3",null,"📅 "+msg)); sc.appendChild(rb2);
+    var rb2=el("div","section"); rb2.appendChild(el("h3",null,ic("cal",22)+" "+msg)); sc.appendChild(rb2);
     if(ROT.off || ROT.set==="ALL"){
       var wd=weekDates(), wk=el("div","section"); wk.appendChild(el("h3",null,ic("chart",22)+" تقدم الأسبوع"));
       PKG.goals.forEach(function(g){
@@ -266,7 +275,7 @@ function renderHome(){
   if(!(isRot && ROT.off)) PKG.goals.forEach(function(g){
     var d=goalDone(g), card=el("button","goal-card");
     card.style.borderColor = d===g.activities.length ? "#22c55e" : "transparent";
-    card.appendChild(el("div","gicon",ic(g.icon,46)));
+    var gic=el("div","gicon",ic(g.icon,46)); gic.style.color=g.color||"#0d9488"; card.appendChild(gic);
     card.appendChild(el("h3",null,g.title));
     card.appendChild(el("div","counts","مكتمل: "+d+" • متبقٍ: "+(g.activities.length-d)));
     var mb=el("div","mini-bar"); var mi=el("i"); mi.style.width=(g.activities.length? Math.round(d/g.activities.length*100):0)+"%"; mb.appendChild(mi); card.appendChild(mb);
@@ -803,7 +812,7 @@ function celebrateGoal(g){
     store.assess[g.id]={level:chosen, notes:ta.value.trim(), at:new Date().toISOString()};
     save();
     if(GCODE && !VIEW_ONLY){ apiPost({action:"event", kind:"assessment", goal_code:g.code||g.id, level:chosen}).catch(function(){}); }
-    toast("حُفظ التقييم ✓"); renderHome();
+    toast("حُفظ التقييم"); renderHome();
   };
   as.appendChild(sv);
   var skip=el("button","big-btn ghost","تخطي الآن");
@@ -828,7 +837,7 @@ function renderReport(){
   var tb=el("table","report-table");
   tb.innerHTML="<colgroup><col class='c-goal'><col class='c-wide'><col class='c-num'><col class='c-num'><col class='c-num'><col class='c-num'><col class='c-wide'></colgroup><tr><th>الهدف</th><th>الأنشطة المكتملة</th><th>صحيح من أول محاولة</th><th>صحيح بعد إعادة</th><th>محاولات خاطئة</th><th>نسبة الإنجاز</th><th>تقييم ولي الأمر</th></tr>";
   PKG.goals.forEach(function(g){
-    var s=goalStats(g);
+    var s=GCODE?goalWeekStats(g):goalStats(g);
     var pct=s.total?Math.round(s.done/s.total*100):0;
     var a=store.assess[g.id];
     var lvl=a? PKG.assessmentOptions[a.level] : "—";

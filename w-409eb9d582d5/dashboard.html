@@ -284,7 +284,7 @@ function updCount(){
     chip.style.cssText = "background:#eef5f4;border:1px solid #0d9488;border-radius:999px;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px";
     chip.textContent = (titles[c]||c);
     const x = document.createElement("button");
-    x.type = "button"; x.textContent = "✕"; x.title = "إزالة";
+    x.type = "button"; x.textContent = "×"; x.title = "إزالة";
     x.style.cssText = "border:0;background:none;color:#b91c1c;font-weight:700;cursor:pointer;padding:0";
     x.onclick = ()=>{ picks.delete(c); renderBankChecks(); };
     chip.appendChild(x); box.appendChild(chip);
@@ -387,12 +387,12 @@ async function renderDaily(){
       '<div class="dbar">'+[0,1,2,3,4].map(i=>'<span'+(i<=r.lv?' class="on"':'')+'></span>').join('')+'</div>'+
       '<div class="dstats"><span>أنشطة منجزة <b>'+r.done+'/'+r.total+'</b></span><span>من أول محاولة <b>'+r.ft+'</b></span><span>أخطاء <b>'+r.wrong+'</b></span>'+(r.g!=null?'<span>تقييم ولي الأمر <b>'+r.g+'</b></span>':'')+'</div>'+
       '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series,days.map(dk=>dayTotal(dk)===8))+'</div>'+
-      (low?'<div class="dwarn">⚠ التقييم ٠ أو ١ لثلاثة أيام متتالية. يُنصح بتغيير الهدف أو تبسيطه.</div>':'')+
-      (gap?'<div class="dwarn gap">⚑ فرق كبير بين تقييم ولي الأمر ('+r.g+') والتقييم التلقائي ('+r.auto+'). يُنصح بمراجعته.</div>':'')+
+      (low?'<div class="dwarn"><b>تنبيه:</b> التقييم ٠ أو ١ لثلاثة أيام متتالية. يُنصح بتغيير الهدف أو تبسيطه.</div>':'')+
+      (gap?'<div class="dwarn gap"><b>ملاحظة:</b> فرق كبير بين تقييم ولي الأمر ('+r.g+') والتقييم التلقائي ('+r.auto+'). يُنصح بمراجعته.</div>':'')+
       '<div class="dov">تعديل التقييم: '+[0,1,2,3,4].map(i=>'<button type="button" data-g="'+esc(code)+'" data-l="'+i+'" class="ovb'+(r.manual&&r.lv===i?' sel':'')+'">'+i+'</button>').join('')+(r.manual?'<button type="button" data-g="'+esc(code)+'" data-l="-1" class="ovb rst">إلغاء التعديل</button>':'')+'</div></div>';
   });
-  if(alerts.length) html += '<div class="dalert">⚠ '+alerts.length+' هدف بتقييم ٠ أو ١ لثلاثة أيام متتالية: '+alerts.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
-  if(flags.length) html += '<div class="dalert gap">⚑ '+flags.length+' هدف فيه فرق ٢ أو أكثر بين ولي الأمر والتقييم التلقائي: '+flags.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
+  if(alerts.length) html += '<div class="dalert"><b>تنبيه:</b> '+alerts.length+' هدف بتقييم ٠ أو ١ لثلاثة أيام متتالية: '+alerts.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
+  if(flags.length) html += '<div class="dalert gap"><b>ملاحظة:</b> '+flags.length+' هدف فيه فرق ٢ أو أكثر بين ولي الأمر والتقييم التلقائي: '+flags.map(c=>esc(titles[c]||c)).join("، ")+'</div>';
   if(!codes.length) html += '<p class="muted">لا توجد أهداف مضافة ولا نشاط مسجل اليوم ('+todayStr+').</p>';
   html += '<div class="dgrid">'+cards+'</div><p class="muted" style="margin-top:8px;font-size:.78rem">التقييم محسوب تلقائيًا من نتائج الأنشطة اليوم (عدد الأنشطة المنجزة ونسبة الإجابة من أول محاولة). الخط البياني يعرض آخر '+TREND_DAYS+' يومًا، والأيام بلا نشاط تظهر فارغة.</p>';
   $("dailyBody").innerHTML = html;
@@ -403,8 +403,8 @@ function buildDailyText(codes, sc, titles, asmt, todayStr, alerts, flags){
   let t = "بطاقة اليوم ("+todayStr+") — "+benName(curBen)+"\n";
   if(!codes.length) t += "لا نشاط مسجل اليوم.\n";
   codes.forEach(code=>{ const r=sc[code]; t += "• "+(titles[code]||code)+": التقييم "+r.lv+"/4 ("+LV[r.lv]+")"+(r.manual?" [تعديل المختص]":"")+" — أنشطة "+r.done+"/"+r.total+"، من أول محاولة "+r.ft+"، أخطاء "+r.wrong+"\n"; });
-  (alerts||[]).forEach(c=>{ t += "⚠ "+(titles[c]||c)+": تقييم ٠ أو ١ لثلاثة أيام متتالية، يُنصح بتغيير الهدف أو تبسيطه\n"; });
-  (flags||[]).forEach(c=>{ t += "⚑ "+(titles[c]||c)+": فرق كبير بين تقييم ولي الأمر والتقييم التلقائي\n"; });
+  (alerts||[]).forEach(c=>{ t += "تنبيه: "+(titles[c]||c)+": تقييم ٠ أو ١ لثلاثة أيام متتالية، يُنصح بتغيير الهدف أو تبسيطه\n"; });
+  (flags||[]).forEach(c=>{ t += "ملاحظة: "+(titles[c]||c)+": فرق كبير بين تقييم ولي الأمر والتقييم التلقائي\n"; });
   if(asmt.length){ t += "ملاحظات ولي الأمر:\n"; asmt.slice(0,10).forEach(a=>{ t += "• "+(titles[a.goal_code]||a.goal_code)+": مستوى "+a.level+"\n"; }); }
   const gc = curBen && curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
   if(gc) t += "رابط الأنشطة: "+guardianUrl(gc)+"\n";
