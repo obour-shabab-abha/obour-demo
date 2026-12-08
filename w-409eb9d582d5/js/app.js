@@ -8,6 +8,24 @@ try{ OVR=(JSON.parse(localStorage.getItem("obour:admin:v1"))||{}).overrides||{};
 if(OVR.audioText) AUD=OVR.audioText;
 var root = document.getElementById("app");
 var qs = new URLSearchParams(location.search);
+/* Rotation (Riyadh week): Sun-Mon set A (even-position activities), Tue-Wed set B (odd), Thu all 8, Fri-Sat off. ?day=0..6 is for testing. */
+var ROT=(function(){
+  var d=parseInt(qs.get("day"),10), test=!isNaN(d)&&d>=0&&d<=6;
+  if(!test){ try{ var w=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Riyadh",weekday:"short"}).format(new Date()); d={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[w]; }catch(e){} if(d==null||isNaN(d)) d=new Date().getDay(); }
+  var ds; try{ ds=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh"}).format(new Date()); }catch(e){ ds=new Date().toISOString().slice(0,10); }
+  return {day:d, off:d>=5, set:(d<=1?"A":(d<=3?"B":"ALL")), date:ds, test:test};
+})();
+var ROT_NAMES=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+function rotateGoals(goals){
+  goals.forEach(function(g){
+    var all=g.activities||[];
+    var sel=all.filter(function(a,i){ return ROT.set==="ALL" || (ROT.set==="A" ? i%2===0 : i%2===1); });
+    g.allActivities=all;
+    g.activities=ROT.off?[]:sel.map(function(a){ var c=Object.assign({},a); c.baseId=a.id; c.id=a.id+"@"+ROT.date+(ROT.test?"t"+ROT.day:""); return c; });
+  });
+  return goals;
+}
+function weekDates(){ var p=ROT.date.split("-"), t=Date.UTC(+p[0],+p[1]-1,+p[2]); var out=[]; for(var i=0;i<5;i++){ out.push(new Date(t+(i-ROT.day)*86400000).toISOString().slice(0,10)); } return out; }
 /* Obour production: guardian-link mode (?g=<code>) loads the weekly package
    from the guardian-api edge function and writes progress server-side. */
 var GCODE = qs.get("g") || "";
@@ -50,6 +68,7 @@ function serverPackage(p){
       steps: sg.steps || [], guidance: (sg.media && sg.media.guidance) || {why:"", tips:[]},
       activities: sg.activities || [] };
   });
+  rotateGoals(pkg.goals);
   return pkg;
 }
 function bName(){ var t=qs.get("b")||(PKG.beneficiary&&PKG.beneficiary.token)||""; try{ var n=t&&localStorage.getItem("obour:name:"+t); if(n) return n; }catch(e){} return (PKG.beneficiary&&PKG.beneficiary.firstName)||""; }
@@ -208,7 +227,7 @@ function renderHome(){
 
   var pct = totalActs()? Math.round(doneActs()/totalActs()*100) : 0;
   var pw=el("div","progress-wrap");
-  pw.appendChild(el("div","label","<span>نسبة الإنجاز الأسبوعي</span><span>"+pct+"٪ ("+doneActs()+" من "+totalActs()+")</span>"));
+  pw.appendChild(el("div","label","<span>إنجاز اليوم</span><span>"+pct+"٪ ("+doneActs()+" من "+totalActs()+")</span>"));
   var bar=el("div","progress-bar"); var f=el("div","fill"); f.style.width=pct+"%"; bar.appendChild(f); pw.appendChild(bar);
   sc.appendChild(pw);
 
@@ -222,8 +241,29 @@ function renderHome(){
     sc.appendChild(rb);
   }
 
+  var isRot = !!GCODE;
+  if(isRot){
+    var dn=ROT_NAMES[ROT.day];
+    var msg = ROT.off ? "اليوم "+dn+" إجازة، نشوفك يوم الأحد بإذن الله. هذا تقدمك هذا الأسبوع."
+      : (ROT.set==="ALL" ? "اليوم "+dn+": يوم المراجعة. نتدرب على كل الأنشطة ونشوف تقدمنا هذا الأسبوع."
+      : "اليوم "+dn+": أنشطة المجموعة "+(ROT.set==="A"?"الأولى":"الثانية")+". الأنشطة تتغير كل يومين، ويوم الخميس نراجع الكل.");
+    var rb2=el("div","section"); rb2.appendChild(el("h3",null,"📅 "+msg)); sc.appendChild(rb2);
+    if(ROT.off || ROT.set==="ALL"){
+      var wd=weekDates(), wk=el("div","section"); wk.appendChild(el("h3",null,ic("chart",22)+" تقدم الأسبوع"));
+      PKG.goals.forEach(function(g){
+        var chips=wd.map(function(dt,di){
+          var tot=(di===4)?(g.allActivities||[]).length:Math.ceil((g.allActivities||[]).length/2), n=0, pre="g"+g.code+"-";
+          Object.keys(store.prog).forEach(function(k){ if(k.indexOf(pre)===0 && k.indexOf("@"+dt)>0 && store.prog[k].done) n++; });
+          var full=tot>0&&n>=tot;
+          return "<span style='display:inline-block;margin:2px;padding:3px 8px;border-radius:99px;font-size:.78rem;background:"+(full?"#dcfce7":(n?"#fef3c7":"#f1f5f9"))+"'>"+ROT_NAMES[di]+" "+n+"/"+tot+"</span>";
+        }).join("");
+        wk.appendChild(el("div","result-row","<span>"+g.title+"</span><span>"+chips+"</span>"));
+      });
+      sc.appendChild(wk);
+    }
+  }
   var grid=el("div","goals");
-  PKG.goals.forEach(function(g){
+  if(!(isRot && ROT.off)) PKG.goals.forEach(function(g){
     var d=goalDone(g), card=el("button","goal-card");
     card.style.borderColor = d===g.activities.length ? "#22c55e" : "transparent";
     card.appendChild(el("div","gicon",ic(g.icon,46)));
@@ -242,8 +282,8 @@ function renderHome(){
   gs.appendChild(el("p",null,"تنبيه مهم: الأنشطة الإلكترونية وسيلة مساندة للتدريب العملي داخل المنزل وليست بديلًا عنه."));
   sc.appendChild(gs);
 
-  var rs=el("div","section");
-  rs.appendChild(el("h3",null,ic("chart",22)+" نتائج المستفيد"));
+  var rs=el("div","section"); var offDay=(isRot&&ROT.off);
+  rs.appendChild(el("h3",null,ic("chart",22)+" نتائج اليوم"));
   PKG.goals.forEach(function(g){
     var s=goalStats(g);
     rs.appendChild(el("div","result-row","<span>"+ic(g.icon,16)+" "+g.title+"</span><b>"+s.done+"/"+s.total+" نشاطًا</b>"));
@@ -251,9 +291,9 @@ function renderHome(){
   var rep=el("button","big-btn",ic("doc",18)+" عرض التقرير الأسبوعي وتحميله PDF");
   rep.onclick=function(){ stopAudio(); renderReport(); };
   rs.appendChild(rep);
-  sc.appendChild(rs);
+  if(!offDay) sc.appendChild(rs);
 
-  if(PKG.goals.every(function(g){ return goalDone(g)===g.activities.length; })){
+  if(!offDay && PKG.goals.every(function(g){ return goalDone(g)===g.activities.length; })){
     var cb=el("button","big-btn gold",ic("trophy",18)+" شاشة الإنجاز الختامية");
     cb.onclick=function(){ stopAudio(); renderClosing(); };
     sc.appendChild(cb);
@@ -335,7 +375,7 @@ function renderActivity(g, idx){
       firstTry: prev.firstTry!==undefined ? (prev.firstTry||st.wrong===0) : st.wrong===0,
       wrong:(prev.wrong||0)+st.wrong, attempts:(prev.attempts||0)+1, at:new Date().toISOString()};
     save();
-    if(GCODE && !VIEW_ONLY){ apiPost({action:"event", kind:"progress", goal_code:g.code||g.id, activity_id:act.id, first_try:store.prog[act.id].firstTry, wrong:st.wrong}).catch(function(){}); }
+    if(GCODE && !VIEW_ONLY){ apiPost({action:"event", kind:"progress", goal_code:g.code||g.id, activity_id:(act.baseId||act.id), first_try:store.prog[act.id].firstTry, wrong:st.wrong}).catch(function(){}); }
   }
   function correct(){
     if(st.answered) return; st.answered=true;

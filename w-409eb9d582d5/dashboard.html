@@ -310,17 +310,19 @@ async function saveWeek(){
 const LV=["لم ينفذ المهمة","نفّذ المهمة بشكل ضعيف (بمساعدة كاملة)","نفّذ المهمة بمساعدة جزئية كبيرة","نفّذ المهمة بمساعدة جزئية وتطابق شبه كامل","أنجز المهمة بشكل تام بدون مساعدة"];
 const LVC=["#dc2626","#ea580c","#d97706","#65a30d","#16a34a"];
 const TOTAL_ACT=8;
+function dayTotal(dk){ const p=dk.split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()===4?8:4; }
 const SCALE_START="2026-12-08T19:30:00.000Z";
-function scoreGoal(rows){
+function scoreGoal(rows,total){
+  total=total||TOTAL_ACT;
   const m={}; (rows||[]).forEach(r=>{ m[r.activity_id]=r; });
   const acts=Object.values(m), done=acts.length, ft=acts.filter(r=>r.first_try).length;
   const wrong=(rows||[]).reduce((s,r)=>s+(r.wrong||0),0);
   let lv=0;
   if(done>0){
-    const cov=done/TOTAL_ACT, ind=ft/done;
+    const cov=Math.min(1,done/total), ind=ft/done;
     if(cov>=0.75&&ind>=0.9) lv=4; else if(cov>=0.5&&ind>=0.7) lv=3; else if(cov>=0.25&&ind>=0.4) lv=2; else lv=1;
   }
-  return {lv:lv,done:done,ft:ft,wrong:wrong};
+  return {lv:lv,done:done,ft:ft,wrong:wrong,total:total};
 }
 async function setOverride(code, lvl){
   try{
@@ -333,10 +335,10 @@ async function setOverride(code, lvl){
 }
 const TREND_DAYS=14;
 function dayKey(d){ d=new Date(d); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function trendSvg(pts){
+function trendSvg(pts,thu){
   const W=150,H=44,px=8,n=pts.length,step=(W-2*px)/(n-1||1),y=v=>H-6-v*((H-12)/4);
   let d="",dots="",last=null;
-  pts.forEach((v,i)=>{ if(v==null) return; const x=px+i*step; d+=(last==null?"M":"L")+x.toFixed(1)+" "+y(v).toFixed(1)+" "; last=v; dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(i===n-1?3.6:2.4)+'" fill="'+LVC[v]+'"/>'; });
+  pts.forEach((v,i)=>{ if(v==null) return; const x=px+i*step; d+=(last==null?"M":"L")+x.toFixed(1)+" "+y(v).toFixed(1)+" "; last=v; if(thu&&thu[i]) dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="6" fill="none" stroke="#0f766e" stroke-width="1.2"/>'; dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(i===n-1?3.6:2.4)+'" fill="'+LVC[v]+'"/>'; });
   let grid=""; [0,2,4].forEach(v=>{ grid+='<line x1="0" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0" stroke-dasharray="2 3"/>'; });
   return '<svg class="dtrend" dir="ltr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="اتجاه التقييم">'+grid+'<path d="'+d+'" fill="none" stroke="#64748b" stroke-width="1.5"/>'+dots+'</svg>';
 }
@@ -365,10 +367,10 @@ async function renderDaily(){
     const series = days.map(dk=>{
       const k=code+"|"+dk, rows=byGD[k];
       if(k in ovrD) return ovrD[k];
-      if(rows) return scoreGoal(rows).lv;
+      if(rows) return scoreGoal(rows,dayTotal(dk)).lv;
       return null;
     });
-    const r = scoreGoal(byGD[code+"|"+tk]); r.auto=r.lv; const ok=code+"|"+tk;
+    const r = scoreGoal(byGD[code+"|"+tk],dayTotal(tk)); r.auto=r.lv; const ok=code+"|"+tk;
     if(ok in ovrD){ r.lv=ovrD[ok]; r.manual=true; }
     if(ok in gD) r.g=gD[ok];
     sc[code]=r;
@@ -383,8 +385,8 @@ async function renderDaily(){
     cards += '<div class="dcard'+(low?' alert':'')+'" style="--c:'+LVC[r.lv]+'"><div class="dtop"><div class="dbadge" dir="ltr">'+r.lv+'<small>/4</small></div><div class="dttl">'+esc(titles[code]||code)+'</div></div>'+
       '<div class="dlvl">'+LV[r.lv]+(r.manual?' <small>(تعديل المختص، التلقائي '+r.auto+')</small>':'')+'</div>'+
       '<div class="dbar">'+[0,1,2,3,4].map(i=>'<span'+(i<=r.lv?' class="on"':'')+'></span>').join('')+'</div>'+
-      '<div class="dstats"><span>أنشطة منجزة <b>'+r.done+'/'+TOTAL_ACT+'</b></span><span>من أول محاولة <b>'+r.ft+'</b></span><span>أخطاء <b>'+r.wrong+'</b></span>'+(r.g!=null?'<span>تقييم ولي الأمر <b>'+r.g+'</b></span>':'')+'</div>'+
-      '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series)+'</div>'+
+      '<div class="dstats"><span>أنشطة منجزة <b>'+r.done+'/'+r.total+'</b></span><span>من أول محاولة <b>'+r.ft+'</b></span><span>أخطاء <b>'+r.wrong+'</b></span>'+(r.g!=null?'<span>تقييم ولي الأمر <b>'+r.g+'</b></span>':'')+'</div>'+
+      '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series,days.map(dk=>dayTotal(dk)===8))+'</div>'+
       (low?'<div class="dwarn">⚠ التقييم ٠ أو ١ لثلاثة أيام متتالية. يُنصح بتغيير الهدف أو تبسيطه.</div>':'')+
       (gap?'<div class="dwarn gap">⚑ فرق كبير بين تقييم ولي الأمر ('+r.g+') والتقييم التلقائي ('+r.auto+'). يُنصح بمراجعته.</div>':'')+
       '<div class="dov">تعديل التقييم: '+[0,1,2,3,4].map(i=>'<button type="button" data-g="'+esc(code)+'" data-l="'+i+'" class="ovb'+(r.manual&&r.lv===i?' sel':'')+'">'+i+'</button>').join('')+(r.manual?'<button type="button" data-g="'+esc(code)+'" data-l="-1" class="ovb rst">إلغاء التعديل</button>':'')+'</div></div>';
@@ -400,7 +402,7 @@ async function renderDaily(){
 function buildDailyText(codes, sc, titles, asmt, todayStr, alerts, flags){
   let t = "بطاقة اليوم ("+todayStr+") — "+benName(curBen)+"\n";
   if(!codes.length) t += "لا نشاط مسجل اليوم.\n";
-  codes.forEach(code=>{ const r=sc[code]; t += "• "+(titles[code]||code)+": التقييم "+r.lv+"/4 ("+LV[r.lv]+")"+(r.manual?" [تعديل المختص]":"")+" — أنشطة "+r.done+"/"+TOTAL_ACT+"، من أول محاولة "+r.ft+"، أخطاء "+r.wrong+"\n"; });
+  codes.forEach(code=>{ const r=sc[code]; t += "• "+(titles[code]||code)+": التقييم "+r.lv+"/4 ("+LV[r.lv]+")"+(r.manual?" [تعديل المختص]":"")+" — أنشطة "+r.done+"/"+r.total+"، من أول محاولة "+r.ft+"، أخطاء "+r.wrong+"\n"; });
   (alerts||[]).forEach(c=>{ t += "⚠ "+(titles[c]||c)+": تقييم ٠ أو ١ لثلاثة أيام متتالية، يُنصح بتغيير الهدف أو تبسيطه\n"; });
   (flags||[]).forEach(c=>{ t += "⚑ "+(titles[c]||c)+": فرق كبير بين تقييم ولي الأمر والتقييم التلقائي\n"; });
   if(asmt.length){ t += "ملاحظات ولي الأمر:\n"; asmt.slice(0,10).forEach(a=>{ t += "• "+(titles[a.goal_code]||a.goal_code)+": مستوى "+a.level+"\n"; }); }
