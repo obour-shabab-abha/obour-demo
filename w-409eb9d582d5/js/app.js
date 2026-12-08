@@ -312,14 +312,14 @@ function renderActivity(g, idx){
   var listen=el("button","listen",ic("spk",18)+" استمع للتعليمات");
   listen.style.cssText="background:#e6f4f2;color:var(--teal-deep);border-radius:99px;padding:10px 20px;font-weight:700";
   listen.onclick=function(){ playClip(act.ins); };
-  card.appendChild(listen);
+  if(act.ins) card.appendChild(listen);
   sc.appendChild(card);
   var stage=el("div"); sc.appendChild(stage);
   var fb=el("div","feedback"); sc.appendChild(fb);
   root.appendChild(sc);
 
   var st={wrong:0, answered:false};
-  laterPlay(function(){
+  if(act.ins) laterPlay(function(){
     var a = curAudio, gen = audioGen;
     var fired = false;
     function go(){ if(fired) return; fired = true; if(gen === audioGen) playClip(act.ins); }
@@ -368,6 +368,7 @@ function renderActivity(g, idx){
 }
 
 function buildActivity(act, stage, card, correct, wrong){
+  if(String(act.type).indexOf("g-")===0 && window.G8){ return G8.build(act,stage,card,correct,wrong,{el:el,shuffle:shuffle,toast:toast}); }
   var m={choose:buildChoose,"choose-multi":buildChooseMulti,"match-ref":buildMatchRef,count:buildCount,
     "match-pairs":buildPairs,place:buildPlace,sequence:buildSequence,missing:buildMissing,
     pattern:buildPattern,"odd-one-out":buildOdd,sort:buildSort,"sound-choose":buildSound}[act.type];
