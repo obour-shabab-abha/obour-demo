@@ -46,7 +46,7 @@ function serverPackage(p){
     return { id: sg.code, code: sg.code, title: sg.title,
       icon: icons[i % icons.length], color: colors[i % colors.length],
       intro: "goal-" + sg.code + "-intro", criterion: sg.criterion || "",
-      video: (sg.media && sg.media.video) || null,
+      video: (sg.media && sg.media.video) || ({"21962":"warmup-5min.mp4","22025":"animals-classify.mp4"}[sg.code]) || null,
       steps: sg.steps || [], guidance: (sg.media && sg.media.guidance) || {why:"", tips:[]},
       activities: sg.activities || [] };
   });
