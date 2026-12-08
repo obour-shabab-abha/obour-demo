@@ -292,7 +292,7 @@ function renderGoalIntro(g){
 
   var gd=el("div","section");
   gd.appendChild(el("h3",null,ic("people",22)+" إرشادات ولي الأمر — "+g.title));
-  var gpairs=[["ما أهمية هذا الهدف؟",g.guidance.why],["كيف أدرّب في المنزل؟",g.guidance.home],["الأدوات المطلوبة",g.guidance.tools],["تقديم المساعدة وتقليلها تدريجيًا",g.guidance.help],["كيف أعزّز المستفيد؟",g.guidance.praise],["أمثلة لأنشطة منزلية",g.guidance.examples],["تنبيه",g.guidance.note]].filter(function(kv){ return kv[1]!==undefined && kv[1]!==null && String(kv[1]).trim()!==""; });
+  var gpairs=[["كيف أطبّق هذا الهدف؟",g.guidance.how],["ما أهمية هذا الهدف؟",g.guidance.why],["كيف أدرّب في المنزل؟",g.guidance.home],["الأدوات المطلوبة",g.guidance.tools],["تقديم المساعدة وتقليلها تدريجيًا",g.guidance.help],["كيف أعزّز المستفيد؟",g.guidance.praise],["أمثلة لأنشطة منزلية",g.guidance.examples],["تنبيه",g.guidance.note]].filter(function(kv){ return kv[1]!==undefined && kv[1]!==null && String(kv[1]).trim()!==""; });
   gpairs.forEach(function(kv){ gd.appendChild(el("p",null,"<b>"+kv[0]+":</b> "+kv[1])); });
   if(g.criterion) gd.appendChild(el("p",null,"<b>المعيار:</b> يُتقن الهدف "+g.criterion));
   if(g.steps&&g.steps.length){ var ol=el("ol",null,g.steps.map(function(st){return "<li>"+st+"</li>";}).join("")); gd.appendChild(el("p",null,"<b>خطوات الهدف:</b>")); gd.appendChild(ol); }
