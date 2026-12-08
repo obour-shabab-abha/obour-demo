@@ -31,7 +31,7 @@ function playClip(id, done){
   stopAudio();
   var a = new Audio(OVR["audio:"+id] || ("assets/audio/"+id+".mp3")); a.volume = store.settings.vol; curAudio = a;
   var used = false;
-  function fallback(){ if(used) return; used=true; if(AUD[id]) tts(AUD[id]); if(done) done(); }
+  function fallback(){ if(used) return; used=true; if(AUD[id]) tts(AUD[id]); else toast("الصوت غير متوفر حاليًا"); if(done) done(); }
   a.onerror = fallback;
   a.onended = function(){ used=true; if(done) done(); };
   var p = a.play(); if(p && p.catch) p.catch(fallback);
@@ -49,7 +49,8 @@ function playPraise(){
   lastPraise = i; playClip(ids[i]);
 }
 function playEncourage(){ var ids=["encourage-1","encourage-2","encourage-3","encourage-4","encourage-5"]; playClip(ids[encIdx % ids.length]); encIdx++; }
-function playWelcome(){ playClip("welcome-"+(1+Math.floor(Math.random()*3))); }
+function welcomeIds(){ return ["welcome-1g","welcome-2","welcome-3"]; }
+function playWelcome(){ var ids=welcomeIds(); playClip(ids[Math.floor(Math.random()*ids.length)]); }
 
 
 /* أيقونات SVG مضمنة - تعمل على كل الأجهزة */
