@@ -77,7 +77,7 @@ B["g-sort"]=function(a,st,card,ok,bad){
   function show(){ cur.innerHTML=""; cur.appendChild(node(q8[n].it,!!a.lab,true)); cur.appendChild(H.el("div","g8cnt",(n+1)+" / "+q8.length)); }
   var bw=H.el("div","bins");
   (a.groups||[a.la,a.lb]).forEach(function(lbl,gi){
-    var b=H.el("button","bin g8bin"); b.appendChild(H.el("h4",null,lbl));
+    var b=H.el("button","bin g8bin"); b.appendChild(H.el("h4","g8lbl",lbl||("المجموعة "+(gi+1))));
     var placed=H.el("div","placed"); b.appendChild(placed);
     b.onclick=function(){
       if(n>=q8.length) return;
