@@ -592,9 +592,10 @@ function buildMissing(act, stage, card, correct, wrong){
     row.appendChild(s);
   });
   card.appendChild(row);
-  var ch=el("div","choices"+(act.kind==="text"?" txt-choices":""));
+  var isTxt=(act.kind==="text")||!/^[0-9٠-٩]+$/.test(String(act.answer));
+  var ch=el("div","choices"+(isTxt?" txt-choices":""));
   shuffle(act.choices).forEach(function(d){
-    var b=(act.kind==="text"?textTile(d):digitTile(d));
+    var b=(isTxt?textTile(d):digitTile(d));
     if(d===act.answer) b.dataset.correct="1";
     b.onclick=function(){
       if(d===act.answer){ b.classList.add("correct"); row.querySelector(".seq-slot:not(.filled)").textContent=d; row.querySelector(".seq-slot:not(.filled)").classList.add("filled"); correct(); }
