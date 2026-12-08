@@ -322,11 +322,13 @@ function renderActivity(g, idx){
 
   var st={wrong:0, answered:false};
   laterPlay(function(){
-    if(curAudio && !curAudio.paused){
-      var a = curAudio, gen = audioGen;
-      var h = function(){ a.removeEventListener("ended", h); if(gen === audioGen) playClip(act.ins); };
-      a.addEventListener("ended", h);
-    } else playClip(act.ins);
+    var a = curAudio, gen = audioGen;
+    var fired = false;
+    function go(){ if(fired) return; fired = true; if(gen === audioGen) playClip(act.ins); }
+    if(a && !a.paused && !a.error){
+      var h = function(){ a.removeEventListener("ended", h); a.removeEventListener("error", h); go(); };
+      a.addEventListener("ended", h); a.addEventListener("error", h);
+    } else go();
   },350);
 
   function record(){
