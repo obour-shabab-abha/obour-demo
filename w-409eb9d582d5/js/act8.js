@@ -173,12 +173,16 @@ B["g-memory"]=function(a,st,card,ok,bad){
       if(open.length===2){
         lock=true; var x=open[0],y=open[1]; open=[];
         if(x.c.i===y.c.i&&x.c.side!==y.c.side){ x.b.classList.add("correct"); y.b.classList.add("correct"); lock=false; left--; if(!left) ok(); }
-        else { bad(null); setTimeout(function(){ [x,y].forEach(function(z){ z.b.classList.remove("open"); z.b.classList.remove("txt"); z.b.innerHTML=""; z.b.appendChild(H.el("div","g8back","؟")); }); lock=false; },900); }
+        else { H.toast("ما عليه، جرّب مرة ثانية"); setTimeout(function(){ [x,y].forEach(function(z){ z.b.classList.remove("open"); z.b.classList.remove("txt"); z.b.innerHTML=""; z.b.appendChild(H.el("div","g8back","؟")); }); lock=false; },900); }
       }
     };
-    ch.appendChild(b);
+    c.b=b; ch.appendChild(b);
   });
   st.appendChild(ch);
+  /* v61: show every card face-up for a few seconds first, so the child sees where the pictures are. Mismatches in memory are not counted as wrong. */
+  var pv=H.el("div","msg enc","شوف الصور وتذكر أماكنها"); st.insertBefore(pv,ch); lock=true;
+  cards.forEach(function(c){ c.b.classList.add("open"); c.b.innerHTML=""; if(c.side===0) c.b.appendChild(node(c.p,false,false)); else { c.b.classList.add("txt"); c.b.appendChild(H.el("div","g8t",c.p.t)); } });
+  setTimeout(function(){ cards.forEach(function(c){ c.b.classList.remove("open"); c.b.classList.remove("txt"); c.b.innerHTML=""; c.b.appendChild(H.el("div","g8back","؟")); }); pv.textContent="الآن اختر بطاقتين متشابهتين"; lock=false; },4000+400*a.pairs.length);
 };
 window.G8={ build:function(a,st,card,ok,bad,h){ H=h; var f=B[a.type]; if(f) f(a,st,card,ok,bad); } };
 })();
