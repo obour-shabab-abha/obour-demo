@@ -1,4 +1,23 @@
 /* PWA: service worker + install hint (ثبّت البرنامج). */
+  /* Per-child install: the installed app must reopen on the SAME child link. Rewrite the manifest so start_url carries ?g=<code>
+     (data: URL on iOS, blob elsewhere). The code is also remembered on this device as a fallback. */
+  (function(){
+    try{
+      var qs=new URLSearchParams(location.search), g=qs.get("g"); if(!/index\.html$|\/$/.test(location.pathname)) return;
+      if(g){ try{ localStorage.setItem("obour:gcode",g); }catch(e){} }
+      else { var sv=""; try{ sv=localStorage.getItem("obour:gcode")||""; }catch(e){} if(sv && matchMedia("(display-mode: standalone)").matches){ location.replace(location.pathname+"?g="+encodeURIComponent(sv)+"&source=pwa"); return; } }
+      if(!g) return;
+      var link=document.querySelector('link[rel=manifest]'); if(!link) return;
+      fetch(link.href).then(function(r){ return r.json(); }).then(function(m){
+        var base=new URL(".",location.href).href;
+        m.start_url=base+"index.html?g="+encodeURIComponent(g)+"&source=pwa"; m.scope=base; m.id=base+"index.html?g="+encodeURIComponent(g).slice(0,12);
+        m.icons=(m.icons||[]).map(function(i){ i.src=new URL(i.src,base).href; return i; });
+        var txt=JSON.stringify(m), ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+        link.href=ios? "data:application/manifest+json;charset=utf-8,"+encodeURIComponent(txt) : URL.createObjectURL(new Blob([txt],{type:"application/manifest+json"}));
+      }).catch(function(){});
+    }catch(e){}
+  })();
+
 (function(){
   if("serviceWorker" in navigator){
     var hadCtl=!!navigator.serviceWorker.controller, reloaded=false;

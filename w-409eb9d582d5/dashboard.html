@@ -99,17 +99,6 @@
   </div>
 
   <div id="app" class="hidden">
-    <div class="card">
-      <h2>المستفيدون</h2>
-      <div class="row" id="benList"></div>
-      <p class="muted" id="glinkRow" style="margin-top:8px"></p>
-      <div class="row" style="margin-top:10px">
-        <input type="text" id="nbFirst" style="max-width:170px;margin:0" placeholder="الاسم الأول">
-        <input type="text" id="nbFather" style="max-width:170px;margin:0" placeholder="اسم الأب">
-        <button class="ghost" id="nbBtn">إضافة مستفيد</button>
-      </div>
-      <p class="muted" style="margin-top:6px">الاسم الأول واسم الأب فقط. لا رقم هوية ولا تاريخ ميلاد ولا تشخيص.</p>
-    </div>
     <div class="card hidden" id="adminCard">
       <h2>الأخصائيون (المشرف)</h2>
       <div id="specList"></div>
@@ -120,12 +109,30 @@
 
     <div class="card" id="deptCard">
       <h2>الأقسام</h2>
-      <p class="muted" id="deptHint">اختر المستفيد ثم القسم لإدارة أهدافه ومتابعة تقدمه.</p>
+      <p class="muted" id="deptHint">اختر القسم.</p>
       <div class="dept-grid" id="deptGrid"></div>
     </div>
 
     <div id="deptView" class="hidden">
     <div class="dept-bar"><button type="button" class="ghost" id="deptBack">‹ الأقسام</button><b id="deptTitle"></b></div>
+    <div class="card" id="benCard">
+      <h2>اختر المستفيد</h2>
+      <div class="row" id="benList"></div>
+      <p class="muted" id="glinkRow" style="margin-top:8px"></p>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="nbFirst" style="max-width:170px;margin:0" placeholder="الاسم الأول">
+        <input type="text" id="nbFather" style="max-width:170px;margin:0" placeholder="اسم الأب">
+        <button class="ghost" id="nbBtn">إضافة مستفيد</button>
+      </div>
+      <p class="muted" style="margin-top:6px">الاسم الأول واسم الأب فقط. لا رقم هوية ولا تاريخ ميلاد ولا تشخيص.</p>
+    </div>
+    <div class="card" id="callCard">
+      <h2>طلبات المكالمات</h2>
+      <p class="muted" id="callStatus">الدوام: من ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض.</p>
+      <div id="callList"><p class="muted">لا طلبات مفتوحة.</p></div>
+    </div>
+
+    <div id="benContent" class="hidden">
     <div class="card" id="weekCard">
       <h2>اختيار أهداف الأسبوع</h2>
       <div class="row" style="margin-bottom:10px">
@@ -154,12 +161,14 @@
       </div>
     </div>
     </div>
+    </div>
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
+<script src="js/calls.js?v=1"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="js/pptx.js?v=3"></script>
-<script src="js/pwa.js?v=53"></script>
+<script src="js/pwa.js?v=54"></script>
 <script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
@@ -192,7 +201,7 @@ function doLogout(){
   try{ fetch(SUPA+"/auth/v1/logout",{method:"POST",headers:{"apikey":PK,"Authorization":"Bearer "+t},keepalive:true}).catch(()=>{}); }catch(e){}
   location.reload();
 }
-let bens = [], bank = [], curBen = null, picks = new Set();
+let bens = [], bank = [], curBen = null, picks = new Set(), benPicked = false;
 /* departments registry (mirrors the child app). Add a department: put its image in assets/img and switch it on. */
 const DEPTS=[
   {id:"rehab", title:"القسم التأهيلي", image:"assets/img/dept-rehab.svg", hidden:false}
@@ -200,6 +209,53 @@ const DEPTS=[
      {id:"vocational", title:"القسم الوظيفي", image:"assets/img/dept-vocational.svg", hidden:true},
      {id:"psych", title:"القسم النفسي", image:"assets/img/dept-psych.svg", hidden:true} */
 ];
+/* ---- video calls (specialist side): approve a time inside 8:00-15:00 Riyadh, then join from here ---- */
+const CALL_API = SUPA + "/functions/v1/call-api";
+async function callPost(body){
+  await freshToken();
+  const r = await fetch(CALL_API,{method:"POST",headers:{"apikey":PK,"Authorization":"Bearer "+PK,"x-user-token":token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({})); j._status=r.status; return j;
+}
+let callTimer=null;
+async function loadCalls(){
+  const box=$("callList"); if(!box) return;
+  let d; try{ d=await callPost({action:"s_list"}); }catch(e){ return; }
+  if(d.error){ return; }
+  $("callStatus").textContent = d.open ? "الطلبات والمواعيد متاحة الآن (الدوام ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض)." : "خارج أوقات الدوام (٨ صباحًا إلى ٣ عصرًا). تقدر تراجع الطلبات لكن المواعيد تكون داخل الدوام فقط.";
+  const act=document.activeElement; if(act && box.contains(act) && (act.tagName==="INPUT"||act.tagName==="TEXTAREA")) return; // don't wipe a field being edited
+  box.innerHTML="";
+  if(!(d.requests||[]).length){ box.innerHTML='<p class="muted">لا طلبات مفتوحة.</p>'; return; }
+  d.requests.forEach(q=>{
+    const c=document.createElement("div"); c.style.cssText="border:1px solid #dcebed;border-radius:14px;padding:12px;margin:8px 0";
+    let h="<b>"+esc(q.name||"")+"</b> — "+(q.status==="approved"?"موعد مؤكد":"طلب جديد")+"<br><span class='muted'>"+esc(q.reason)+"</span>";
+    if(q.preferred_at) h+="<br>المفضل: "+esc(OCall.fmt(q.preferred_at));
+    if(q.status==="approved") h+="<br>الموعد: <b>"+esc(OCall.fmt(q.appointment_at))+"</b>";
+    c.innerHTML=h;
+    const row=document.createElement("div"); row.className="row"; row.style.marginTop="8px";
+    if(q.status==="pending"||q.status==="approved"){
+      const inp=document.createElement("input"); inp.type="datetime-local"; inp.style.maxWidth="220px"; inp.style.margin="0";
+      const n=OCall.riyadhNow(); inp.min=n.date+"T08:00"; inp.max=n.date.slice(0,4)+"-12-31T14:30"; inp.step=900;
+      if(q.preferred_at){ inp.value=new Date(new Date(q.preferred_at).getTime()+3*3600000).toISOString().slice(0,16); }
+      const ok=document.createElement("button"); ok.textContent=q.status==="approved"?"تغيير الموعد":"موافقة وتحديد الموعد";
+      ok.onclick=async()=>{ if(!inp.value){ toast("اختر التاريخ والوقت"); return; } ok.disabled=true;
+        const r=await callPost({action:"s_approve",id:q.id,appointment_at:inp.value+":00+03:00"});
+        if(r.ok) toast(r.provider===false?"تم تحديد الموعد (خدمة الفيديو غير مفعلة بعد)":"تم تحديد الموعد وسيظهر لولي الأمر");
+        else toast(r.error==="hours"?"الموعد يجب أن يكون بين ٨ صباحًا و٣ عصرًا (المكالمة ٣٠ دقيقة)":r.error==="time"?"اختر وقتًا في المستقبل":"تعذّر الحفظ");
+        ok.disabled=false; loadCalls(); };
+      row.appendChild(inp); row.appendChild(ok);
+      const no=document.createElement("button"); no.className="ghost"; no.textContent=q.status==="approved"?"إلغاء الموعد":"رفض";
+      no.onclick=async()=>{ await callPost({action:"s_decline",id:q.id}); loadCalls(); }; row.appendChild(no);
+    }
+    if(q.status==="approved"){
+      const jn=document.createElement("button"); jn.textContent="انضمام إلى المكالمة"; jn.disabled=q.join!=="open"; if(q.join==="early") jn.title="يفتح قبل الموعد بخمس دقائق";
+      jn.onclick=async()=>{ jn.disabled=true; const r=await callPost({action:"s_join",id:q.id}); if(r.url) OCall.openFrame(r.url,()=>{ callPost({action:"s_done",id:q.id}).then(loadCalls); }); else toast(r.error==="not_open"?"لم يحن وقت المكالمة":"تعذّر الانضمام الآن"); jn.disabled=false; };
+      row.appendChild(jn);
+    }
+    c.appendChild(row); box.appendChild(c);
+  });
+}
+function startCalls(){ loadCalls(); if(!callTimer) callTimer=setInterval(()=>{ if(token) loadCalls(); },30000); }
+
 let curDept=null;
 function renderDepts(){
   const g=$("deptGrid"); if(!g) return; g.innerHTML="";
@@ -209,9 +265,9 @@ function renderDepts(){
     t.onclick=()=>openDept(d);
     g.appendChild(t);
   });
-  $("deptHint").textContent = curBen ? ("المستفيد: "+benName(curBen)+". اختر القسم.") : "اختر المستفيد ثم القسم لإدارة أهدافه ومتابعة تقدمه.";
+  $("deptHint").textContent = "اختر القسم.";
 }
-function openDept(d){ curDept=d; $("deptCard").classList.add("hidden"); $("deptView").classList.remove("hidden"); $("deptTitle").textContent=d.title; window.scrollTo(0,0); }
+function openDept(d){ curDept=d; benPicked=false; $("benContent").classList.add("hidden"); renderBens(); $("deptCard").classList.add("hidden"); $("deptView").classList.remove("hidden"); $("deptTitle").textContent=d.title; window.scrollTo(0,0); }
 function closeDept(){ curDept=null; $("deptView").classList.add("hidden"); $("deptCard").classList.remove("hidden"); renderDepts(); window.scrollTo(0,0); }
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="deptBack") closeDept(); });
 
@@ -280,6 +336,7 @@ async function boot(){
   renderBens();
   renderBank();
   if(bens[0]) selectBen(bens[0].id);
+  startCalls();
 }
 
 function benName(b){ return [b.first_name, b.father_name].filter(Boolean).join(" "); }
@@ -288,9 +345,9 @@ function renderBens(){
   const w = $("benList"); w.innerHTML = "";
   bens.forEach(b => {
     const btn = document.createElement("button");
-    btn.className = "ben-btn" + (curBen && curBen.id===b.id ? " sel" : "");
+    btn.className = "ben-btn" + (benPicked && curBen && curBen.id===b.id ? " sel" : "");
     btn.textContent = benName(b);
-    btn.onclick = () => selectBen(b.id);
+    btn.onclick = () => { benPicked=true; $("benContent").classList.remove("hidden"); selectBen(b.id); };
     w.appendChild(btn);
   });
 }
@@ -310,8 +367,8 @@ async function selectBen(id){
   renderBens();
   const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
   const gurl = code ? guardianUrl(code) : "";
-  $("glinkRow").innerHTML = code ? ("رابط ولي الأمر: <b dir=ltr style=\"word-break:break-all\">" + esc(gurl) + "</b> ") : "";
-  if(code){
+  $("glinkRow").innerHTML = (code && benPicked) ? ("رابط ولي الأمر: <b dir=ltr style=\"word-break:break-all\">" + esc(gurl) + "</b> ") : "";
+  if(code && benPicked){
     const c = document.createElement("button"); c.className="ghost"; c.textContent="نسخ الرابط";
     c.onclick = ()=>{ copyText(gurl).then(()=>toast("تم نسخ الرابط الكامل")); };
     $("glinkRow").appendChild(c);
