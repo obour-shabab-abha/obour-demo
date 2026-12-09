@@ -98,22 +98,27 @@ function tts(text){
   var u = new SpeechSynthesisUtterance(text); u.lang="ar-SA"; u.rate=0.9; u.volume=store.settings.vol;
   speechSynthesis.speak(u);
 }
-function playClip(id, done){
+function playClip(id, done, quiet){
   stopAudio();
   var gen = audioGen;
   var a = new Audio(OVR["audio:"+id] || ("assets/audio/"+id+".mp3")); a.volume = store.settings.vol; curAudio = a;
   var used = false;
   function stale(){ return gen !== audioGen || curAudio !== a; }
-  function fallback(){ if(used || stale()) return; used=true; if(AUD[id]) tts(AUD[id]); else toast("الصوت غير متوفر حاليًا"); if(done) done(); }
+  function fallback(){ if(used || stale()) return; used=true; if(AUD[id]) tts(AUD[id]); else if(!quiet) toast("الصوت غير متوفر حاليًا"); if(done) done(); }
   a.onerror = fallback;
   a.onended = function(){ used=true; if(done) done(); };
   var p = a.play(); if(p && p.catch) p.catch(fallback);
 }
-function playFx(name){
-  if(store.settings.muteFx) return;
+/* shared voice bridges for act8.js: every spoken clip goes through playClip so stopAudio covers all speech */
+window.__playShared = function(id, done){ playClip(id, done, true); };
+window.__laterPlay = laterPlay;
+function playFx(name, done){
+  stopAudio();
+  if(store.settings.muteFx){ if(done) done(); return; }
   var a = new Audio("assets/audio/fx/"+name+".mp3"); a.volume = store.settings.vol;
-  fxSet.add(a); a.onended = function(){ fxSet.delete(a); };
-  var p = a.play(); if(p && p.catch) p.catch(function(){ fxSet.delete(a); });
+  var fin = false; function ended(){ if(fin) return; fin=true; fxSet.delete(a); if(done) done(); }
+  fxSet.add(a); a.onended = ended;
+  var p = a.play(); if(p && p.catch) p.catch(function(){ ended(); });
 }
 function playTracked(url){
   stopAudio();
@@ -389,7 +394,7 @@ function renderActivity(g, idx){
   function correct(){
     if(st.answered) return; st.answered=true;
     record();
-    playFx("applause"); playPraise(); confetti();
+    playFx("applause", function(){ playPraise(); }); confetti();
     fb.innerHTML="";
     fb.appendChild(el("div","stars",icStars()));
     fb.appendChild(el("div","msg","إجابة صحيحة! أحسنت "+ic("star",18)));
@@ -779,8 +784,8 @@ function sceneSVG(kind, digit){
 
 /* إكمال الهدف + تقييم ولي الأمر */
 function celebrateGoal(g){
-  playFx("applause");
-  var ids=completeIds(); playClip(ids[Math.floor(Math.random()*ids.length)]);
+  var ids=completeIds(); var cid=ids[Math.floor(Math.random()*ids.length)];
+  playFx("applause", function(){ playClip(cid); });
   confetti(); setTimeout(confetti, 900);
   root.innerHTML="";
   var sc=el("div","screen");
