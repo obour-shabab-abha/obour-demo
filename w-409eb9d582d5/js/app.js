@@ -1,4 +1,4 @@
-/* حقيبة عبور التدريبية - محرك التطبيق */
+/* حقيبة ريهاتراك التدريبية - محرك التطبيق */
 (function(){
 "use strict";
 var PKG = window.OBOUR_PACKAGE || window.OBOUR_DEFAULT_PACKAGE;
@@ -41,7 +41,7 @@ function consentThen(cb){
   try{ if(localStorage.getItem("obour:consent:"+GCODE)==="v1") return cb(); }catch(e){}
   var ov=el("div"); ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
   var box=el("div"); box.style.cssText="background:#fff;border-radius:14px;max-width:430px;padding:20px;max-height:85vh;overflow:auto";
-  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
+  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق (ريهاتراك) التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
   var okB=el("button","big-btn","أوافق — ابدأ التدريب");
   okB.onclick=function(){
     okB.disabled=true;
@@ -355,7 +355,7 @@ function deptBodyC(sc){
 function renderHome(){
   root.innerHTML="";
   var sc=el("div","screen");
-  sc.appendChild(header(PKG.center+" — "+PKG.branch, PKG.pageTitle+" • "+PKG.week));
+  sc.appendChild(header(PKG.center+" — "+PKG.branch, "ريهاتراك • "+PKG.pageTitle+" • "+PKG.week));
 
   {
     var dsec=el("div","section depts"); dsec.appendChild(el("h3",null,ic("people",22)+" الأقسام"));
@@ -1029,7 +1029,7 @@ function renderClosing(){
   root.innerHTML="";
   var sc=el("div","screen");
   var ch=el("div","closing-hero");
-  var bn=img("banner.jpg","عبور - معاً نواصل رحلة التعلم أينما كنا"); bn.className="banner"; ch.appendChild(bn);
+  var bn=img("banner.jpg","ريهاتراك - معاً نواصل رحلة التعلم أينما كنا"); bn.className="banner"; ch.appendChild(bn);
   ch.appendChild(el("div","tagline-frame",PKG.tagline));
   var ls=el("button","listen",ic("spk",18)+" استمع"); ls.style.cssText="background:var(--gold-soft);color:#5a4303;border-radius:99px;padding:12px 26px;font-weight:700";
   ls.onclick=function(){ playClip("closing-tagline"); };

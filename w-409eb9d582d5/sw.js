@@ -1,7 +1,7 @@
-/* عبور SW. 20261209180749 is stamped by deploy.sh on every deploy, so a new build gets a new cache
+/* عبور SW. 20261209183638 is stamped by deploy.sh on every deploy, so a new build gets a new cache
    and old caches are deleted. Pages/JS/CSS are network-first (never stale after a deploy);
    only fonts, logo and icons are cache-first. API (Supabase), video and audio bypass the SW. */
-var V="obour-20261209180749";
+var V="obour-20261209183638";
 var SHELL=["assets/img/logo.png","assets/icons/icon-192.png","assets/icons/icon-512.png","assets/icons/maskable-512.png","assets/icons/apple-touch-icon.png",
   "assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 self.addEventListener("install",function(e){
@@ -29,9 +29,9 @@ self.addEventListener("fetch",function(e){
 
 // Web Push: show the notification and tell open pages to refresh their feed
 self.addEventListener("push",function(e){
-  var d={}; try{ d=e.data?e.data.json():{}; }catch(x){ d={title:"عبور",body:e.data?e.data.text():""}; }
+  var d={}; try{ d=e.data?e.data.json():{}; }catch(x){ d={title:"ريهاتراك",body:e.data?e.data.text():""}; }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(d.title||"عبور",{body:d.body||"",icon:"assets/icons/icon-192.png",badge:"assets/icons/icon-192.png",tag:d.tag||"obour",renotify:true,dir:"rtl",lang:"ar",data:{url:d.url||"dashboard.html"}}),
+    self.registration.showNotification(d.title||"ريهاتراك",{body:d.body||"",icon:"assets/icons/icon-192.png",badge:"assets/icons/icon-192.png",tag:d.tag||"obour",renotify:true,dir:"rtl",lang:"ar",data:{url:d.url||"dashboard.html"}}),
     self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){ cs.forEach(function(c){ c.postMessage({t:"push"}); }); })
   ]));
 });

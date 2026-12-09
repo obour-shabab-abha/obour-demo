@@ -1,8 +1,8 @@
 {
  "id": "obour-specialist",
- "name": "عبور للأخصائيين",
- "short_name": "عبور أخصائيين",
- "description": "لوحة الأخصائي - عبور للرعاية والتأهيل",
+ "name": "ريهاتراك للأخصائيين",
+ "short_name": "ريهاتراك أخصائي",
+ "description": "لوحة الأخصائي - ريهاتراك | عبور للرعاية والتأهيل",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "dashboard.html?source=pwa",

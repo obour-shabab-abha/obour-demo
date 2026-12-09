@@ -1,8 +1,8 @@
 {
  "id": "obour-app",
- "name": "عبور للمستفيدين",
- "short_name": "عبور مستفيدين",
- "description": "برنامج عبور التدريبي للمستفيد وولي الأمر",
+ "name": "ريهاتراك - RehaTrack",
+ "short_name": "ريهاتراك",
+ "description": "برنامج ريهاتراك التدريبي للمستفيد وولي الأمر",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "index.html?source=pwa",

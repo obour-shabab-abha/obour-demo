@@ -1,8 +1,8 @@
 {
  "id": "obour-admin",
- "name": "عبور للأخصائيين - الإدارة",
- "short_name": "عبور إدارة",
- "description": "لوحة التحكم - عبور",
+ "name": "ريهاتراك - الإدارة",
+ "short_name": "ريهاتراك إدارة",
+ "description": "لوحة التحكم - ريهاتراك",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "admin.html?source=pwa",

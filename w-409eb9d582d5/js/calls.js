@@ -9,7 +9,7 @@ window.OCall={ fmt:fmt, esc:esc, riyadhNow:riyadhNow,
   openFrame:function(url,onClose){
     var ov=document.createElement("div"); ov.id="callOv"; ov.style.cssText="position:fixed;inset:0;z-index:10000;background:#0b1c1e;display:flex;flex-direction:column";
     var bar=document.createElement("div"); bar.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font:700 1rem 'Plex Arabic',Tahoma,sans-serif";
-    bar.innerHTML="<span>مكالمة عبور</span>"; var x=document.createElement("button"); x.textContent="إنهاء"; x.style.cssText="background:#c0392b;color:#fff;border:none;border-radius:12px;padding:8px 18px;font:700 .95rem inherit;font-family:inherit;cursor:pointer"; bar.appendChild(x);
+    bar.innerHTML="<span>مكالمة ريهاتراك</span>"; var x=document.createElement("button"); x.textContent="إنهاء"; x.style.cssText="background:#c0392b;color:#fff;border:none;border-radius:12px;padding:8px 18px;font:700 .95rem inherit;font-family:inherit;cursor:pointer"; bar.appendChild(x);
     var f=document.createElement("iframe"); f.src=url; f.setAttribute("allow","camera;microphone;fullscreen;display-capture;autoplay;speaker-selection"); f.style.cssText="flex:1;border:0;width:100%";
     ov.appendChild(bar); ov.appendChild(f); document.body.appendChild(ov);
     x.onclick=function(){ ov.remove(); if(onClose) onClose(); };
