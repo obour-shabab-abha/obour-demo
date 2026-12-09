@@ -125,7 +125,7 @@
     </div>
     <div class="card" id="callCard">
       <h2>طلبات المكالمات</h2>
-      <p class="muted" id="callStatus">الدوام: من ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض.</p>
+      <p class="muted" id="callStatus">الطلبات من ٨ لـ٣ عصرًا، الأحد للخميس، بتوقيت الرياض.</p>
       <div id="callList"><p class="muted">لا طلبات مفتوحة.</p></div>
     </div>
 
@@ -173,7 +173,7 @@
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
-<script src="js/calls.js?v=1"></script>
+<script src="js/calls.js?v=2"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="js/pptx.js?v=3"></script>
 <script src="js/pwa.js?v=56"></script>
@@ -229,7 +229,7 @@ async function loadCalls(){
   const box=$("callList"); if(!box) return;
   let d; try{ d=await callPost({action:"s_list"}); }catch(e){ return; }
   if(d.error){ return; }
-  $("callStatus").textContent = d.open ? "الطلبات والمواعيد متاحة الآن (الدوام ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض)." : "خارج أوقات الدوام (٨ صباحًا إلى ٣ عصرًا). تقدر تراجع الطلبات لكن المواعيد تكون داخل الدوام فقط.";
+  $("callStatus").textContent = d.open ? "الطلبات والمواعيد متاحة الآن (الطلبات من ٨ لـ٣ عصرًا، الأحد للخميس)." : "خارج أوقات الدوام (٨ لـ٣ عصرًا، الأحد للخميس؛ الجمعة والسبت إجازة). تقدر تراجع الطلبات لكن المواعيد تكون داخل الدوام فقط.";
   const act=document.activeElement; if(act && box.contains(act) && (act.tagName==="INPUT"||act.tagName==="TEXTAREA")) return; // don't wipe a field being edited
   box.innerHTML="";
   if(!(d.requests||[]).length){ box.innerHTML='<p class="muted">لا طلبات مفتوحة.</p>'; return; }
@@ -248,7 +248,7 @@ async function loadCalls(){
       ok.onclick=async()=>{ if(!inp.value){ toast("اختر التاريخ والوقت"); return; } ok.disabled=true;
         const r=await callPost({action:"s_approve",id:q.id,appointment_at:inp.value+":00+03:00"});
         if(r.ok) toast(r.provider===false?"تم تحديد الموعد (خدمة الفيديو غير مفعلة بعد)":"تم تحديد الموعد وسيظهر لولي الأمر");
-        else toast(r.error==="hours"?"الموعد يجب أن يكون بين ٨ صباحًا و٣ عصرًا (المكالمة ٣٠ دقيقة)":r.error==="time"?"اختر وقتًا في المستقبل":"تعذّر الحفظ");
+        else toast(r.error==="hours"?"الموعد يجب أن يكون بين ٨ صباحًا و٣ عصرًا من الأحد للخميس (المكالمة ٣٠ دقيقة)":r.error==="time"?"اختر وقتًا في المستقبل":"تعذّر الحفظ");
         ok.disabled=false; loadCalls(); };
       row.appendChild(inp); row.appendChild(ok);
       const no=document.createElement("button"); no.className="ghost"; no.textContent=q.status==="approved"?"إلغاء الموعد":"رفض";

@@ -33,7 +33,7 @@ window.OCall={ fmt:fmt, esc:esc, riyadhNow:riyadhNow,
       post({action:"g_list",code:ctx.code}).then(function(d){
         if(!alive||!document.body.contains(sc)) { alive=false; return; }
         if(d.error){ status.textContent="تعذّر تحميل الطلبات"; return; }
-        status.textContent=d.open?"الطلبات متاحة الآن (الدوام من ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض).":"الطلبات متاحة فقط في أوقات الدوام: من ٨ صباحًا إلى ٣ عصرًا بتوقيت الرياض.";
+        status.textContent=d.open?"الطلبات متاحة الآن (الطلبات من ٨ لـ٣ عصرًا، الأحد للخميس، بتوقيت الرياض).":"الطلبات متاحة فقط من ٨ لـ٣ عصرًا، الأحد للخميس (الجمعة والسبت إجازة)، بتوقيت الرياض.";
         status.style.color=d.open?"#0e8791":"#b45309"; send.disabled=!d.open; send.style.opacity=d.open?1:.5; rs.disabled=!d.open;
         list.innerHTML="";
         (d.requests||[]).forEach(function(q){
@@ -60,8 +60,8 @@ window.OCall={ fmt:fmt, esc:esc, riyadhNow:riyadhNow,
       send.disabled=true;
       post(body).then(function(r){
         if(r.ok){ ctx.toast("تم إرسال الطلب. سيحدد الأخصائي الموعد."); rs.value=""; }
-        else if(r.error==="closed") ctx.toast("الطلبات متاحة فقط أثناء الدوام (٨ صباحًا إلى ٣ عصرًا)");
-        else if(r.error==="preferred_hours") ctx.toast("اختر وقتًا بين ٨ صباحًا و٣ عصرًا ولم يمر");
+        else if(r.error==="closed") ctx.toast("الطلبات متاحة فقط من ٨ لـ٣ عصرًا، الأحد للخميس");
+        else if(r.error==="preferred_hours") ctx.toast("اختر وقتًا بين ٨ صباحًا و٣ عصرًا من الأحد للخميس ولم يمر");
         else if(r.error==="too_many") ctx.toast("لديك طلبان مفتوحان بالفعل");
         else ctx.toast("تعذّر إرسال الطلب");
         load();
