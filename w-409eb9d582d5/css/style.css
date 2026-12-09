@@ -1,12 +1,15 @@
 /* عبور - الهوية البصرية: تركوازي + أبيض + ذهبي */
 :root{
-  --teal:#0d9488; --teal-dark:#115e59; --teal-deep:#134e4a;
+  --teal:#0e8791; --teal-dark:#0b6b73; --teal-deep:#2b3538;
   --gold:#b8860b; --gold-soft:#f5c542;
-  --bg:#f2faf9; --card:#ffffff; --ink:#153c39; --muted:#5b7a76;
+  --bg:#f2fbfc; --card:#ffffff; --ink:#153c39; --muted:#5b7a76;
   --ok:#22c55e; --warn:#f59e0b;
-  --radius:22px; --shadow:0 6px 24px rgba(13,148,136,.10);
-  --font:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
+  --radius:22px; --shadow:0 6px 24px rgba(35,191,203,.10);
+  --font:"Plex Arabic","Tajawal","Segoe UI",Tahoma,Arial,sans-serif;
 }
+@font-face{font-family:"Plex Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Tajawal";src:url("../assets/fonts/Tajawal-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Tajawal";src:url("../assets/fonts/Tajawal-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -180,7 +183,7 @@ audio{display:none}
 .g8t{font-size:1.05rem;font-weight:700;line-height:1.45;text-align:center}
 .choice.g8{padding:10px 8px;min-height:130px}
 .g8tf,.g8cur{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0}
-.g8st{font-size:1.3rem;font-weight:800;text-align:center;color:#134e4a}
+.g8st{font-size:1.3rem;font-weight:800;text-align:center;color:#2b3538}
 .g8cnt{font-size:.85rem;color:var(--muted,#64748b)}
 .g8yn{font-size:1.6rem;min-height:70px}.g8yn.yes{border-color:#86efac}.g8yn.no{border-color:#fca5a5}
 .g8bin{width:100%;font:inherit;cursor:pointer}
@@ -205,7 +208,7 @@ audio{display:none}
 .g8dots{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;max-width:210px}
 .g8grp{display:inline-flex;flex-wrap:wrap;gap:3px;max-width:78px;justify-content:center}
 .g8grp i{display:block;width:13px;height:13px;border-radius:50%}
-.g8op{font-size:1.4rem;font-weight:800;color:#134e4a}
+.g8op{font-size:1.4rem;font-weight:800;color:#2b3538}
 .g8math{display:flex;flex-direction:column;align-items:center;gap:6px}
 .g8mt{font-size:2rem}
 .g8st .q8spk{margin-inline-start:8px;min-width:48px;min-height:48px}
@@ -219,5 +222,5 @@ img.g8neg{background-image:linear-gradient(to top left,transparent 43%,rgba(220,
 .g8negw::after{content:'';position:absolute;inset:0;background:linear-gradient(to top left,transparent 43%,rgba(220,38,38,.9) 44%,rgba(220,38,38,.9) 56%,transparent 57%);border-radius:10px;pointer-events:none}
 .g8negw img.g8pic{outline:3px solid rgba(220,38,38,.85);outline-offset:-3px}
 .g8bin img.g8pic{pointer-events:auto;cursor:pointer}.g8bin h4.g8lbl{cursor:pointer}
-.vid-dl{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:#0d9488;font-weight:700;font-size:.92rem;text-decoration:none}
+.vid-dl{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:#0e8791;font-weight:700;font-size:.92rem;text-decoration:none}
 .vid-dl:hover{text-decoration:underline}

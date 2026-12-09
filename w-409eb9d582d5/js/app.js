@@ -38,7 +38,7 @@ function consentThen(cb){
   try{ if(localStorage.getItem("obour:consent:"+GCODE)==="v1") return cb(); }catch(e){}
   var ov=el("div"); ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
   var box=el("div"); box.style.cssText="background:#fff;border-radius:14px;max-width:430px;padding:20px;max-height:85vh;overflow:auto";
-  box.innerHTML="<h2 style='color:#0d9488;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
+  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
   var okB=el("button","big-btn","أوافق — ابدأ التدريب");
   okB.onclick=function(){
     okB.disabled=true;
@@ -59,7 +59,7 @@ function serverPackage(p){
   delete pkg.demo;
   pkg.beneficiary = {firstName: p.name, fullName: "", token: GCODE};
   if(p.week && p.week.label) pkg.week = p.week.label;
-  var icons = ["star","heart","sun","palette"], colors = ["#0d9488","#e53935","#8e24aa","#43a047"];
+  var icons = ["star","heart","sun","palette"], colors = ["#0e8791","#e53935","#8e24aa","#43a047"];
   pkg.goals = (p.goals||[]).map(function(sg, i){
     return { id: sg.code, code: sg.code, title: sg.title,
       icon: icons[i % icons.length], color: colors[i % colors.length],
@@ -202,7 +202,7 @@ function goalStats(g){
 
 function confetti(){
   if(store.settings.noFx) return;
-  var c=el("div","confetti"); var cols=["#0d9488","#f5c542","#e53935","#1e88e5","#8e24aa","#43a047"];
+  var c=el("div","confetti"); var cols=["#0e8791","#f5c542","#e53935","#1e88e5","#8e24aa","#43a047"];
   for(var i=0;i<60;i++){ var p=el("i"); p.style.right=Math.random()*100+"%"; p.style.background=cols[i%cols.length];
     p.style.animationDuration=(1.6+Math.random()*1.6)+"s"; p.style.animationDelay=(Math.random()*0.4)+"s"; c.appendChild(p); }
   document.body.appendChild(c); setTimeout(function(){ c.remove(); },3600);
@@ -280,7 +280,7 @@ function renderHome(){
   if(!(isRot && ROT.off)) PKG.goals.forEach(function(g){
     var d=goalDone(g), card=el("button","goal-card");
     card.style.borderColor = d===g.activities.length ? "#22c55e" : "transparent";
-    var gic=el("div","gicon",ic(g.icon,46)); gic.style.color=g.color||"#0d9488"; card.appendChild(gic);
+    var gic=el("div","gicon",ic(g.icon,46)); gic.style.color=g.color||"#0e8791"; card.appendChild(gic);
     card.appendChild(el("h3",null,g.title));
     card.appendChild(el("div","counts","مكتمل: "+d+" • متبقٍ: "+(g.activities.length-d)));
     var mb=el("div","mini-bar"); var mi=el("i"); mi.style.width=(g.activities.length? Math.round(d/g.activities.length*100):0)+"%"; mb.appendChild(mi); card.appendChild(mb);
@@ -771,12 +771,12 @@ function buildSound(act, stage, card, correct, wrong){
 function sceneSVG(kind, digit){
   var w=el("div"); w.style.cssText="margin:10px auto;max-width:280px";
   w.innerHTML="<svg viewBox='0 0 280 170' xmlns='http://www.w3.org/2000/svg'>"+
-    "<rect x='20' y='30' width='240' height='100' rx='18' fill='#0d9488'/>"+
+    "<rect x='20' y='30' width='240' height='100' rx='18' fill='#0e8791'/>"+
     "<rect x='38' y='48' width='60' height='38' rx='8' fill='#bfe8e4'/>"+
     "<rect x='110' y='48' width='60' height='38' rx='8' fill='#bfe8e4'/>"+
     "<rect x='182' y='48' width='60' height='38' rx='8' fill='#ffffff'/>"+
-    "<text x='212' y='80' font-size='34' font-weight='700' fill='#0d9488' text-anchor='middle' font-family='Tajawal,Arial'>"+digit+"</text>"+
-    "<circle cx='75' cy='138' r='20' fill='#134e4a'/><circle cx='205' cy='138' r='20' fill='#134e4a'/>"+
+    "<text x='212' y='80' font-size='34' font-weight='700' fill='#0e8791' text-anchor='middle' font-family='Tajawal,Arial'>"+digit+"</text>"+
+    "<circle cx='75' cy='138' r='20' fill='#2b3538'/><circle cx='205' cy='138' r='20' fill='#2b3538'/>"+
     "<circle cx='75' cy='138' r='8' fill='#f5c542'/><circle cx='205' cy='138' r='8' fill='#f5c542'/>"+
     "</svg>";
   return w;
@@ -850,7 +850,7 @@ function renderReport(){
   });
   sheet.appendChild(tb);
   var notes=PKG.goals.map(function(g){ var a=store.assess[g.id]; return a&&a.notes? "<p><b>"+g.title+":</b> "+a.notes.replace(/</g,"&lt;")+"</p>" : ""; }).join("");
-  if(notes) sheet.appendChild(el("div",null,"<h3 style='color:#115e59'>ملاحظات ولي الأمر</h3>"+notes));
+  if(notes) sheet.appendChild(el("div",null,"<h3 style='color:#0b6b73'>ملاحظات ولي الأمر</h3>"+notes));
   sheet.appendChild(el("p",null,"<div style='color:#5b7a76;font-size:.85rem;text-align:center'>"+PKG.tagline+"</div>"));
   sc.appendChild(sheet);
 
