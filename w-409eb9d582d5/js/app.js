@@ -411,7 +411,7 @@ function renderGoalIntro(g){
     ws.appendChild(el("p",null,"أوراق عمل تدعم هذا الهدف ("+w.n+"). اطبعوها على ورق A4 ودرّبوا الطفل عليها بجانب الأنشطة. تبدأ من الأسهل وتتدرج."));
     for(var i=1;i<=w.n;i++){
       var a=el("a","big-btn ghost","ورقة العمل "+i+" من "+w.n+" (PDF)");
-      a.href="assets/worksheets/"+g.code+"-"+i+".pdf"; a.target="_blank"; a.rel="noopener"; a.style.display="block"; a.style.textAlign="center"; a.style.margin="6px 0"; a.style.textDecoration="none";
+      a.href="assets/worksheets/"+g.code+"-"+i+".pdf"; a.target="_blank"; a.rel="noopener"; a.style.display="block"; a.style.textAlign="center"; a.style.margin="6px 0"; a.style.textDecoration="none"; a.style.fontFamily="inherit"; a.style.color="var(--teal-deep)"; a.style.fontWeight="700";
       ws.appendChild(a);
     }
     sc.appendChild(ws);
