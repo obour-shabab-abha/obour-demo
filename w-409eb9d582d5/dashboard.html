@@ -458,6 +458,8 @@ async function loadAdmin(){
       if(s.status!=="approved") mk("موافقة","",()=>spAct(s.user_id,"approved"));
       if(s.status==="approved") mk("تعطيل","ghost",()=>spAct(s.user_id,"disabled"));
       if(s.status==="pending") mk("رفض","ghost",()=>spAct(s.user_id,"disabled"));
+      if(s.role==="admin") mk("إلغاء الإشراف","ghost",()=>spRoleArm(s.user_id,"specialist",s.display_name));
+      else mk("تعيين مشرفًا","ghost",()=>spRoleArm(s.user_id,"admin",s.display_name));
       mk("حذف","danger",()=>spDel(s.user_id,s.display_name));
       row.appendChild(bx);
     }
@@ -469,6 +471,11 @@ async function loadAdmin(){
 }
 async function rpc(fn,body){ return api("rpc/"+fn,{method:"POST",body:JSON.stringify(body)}); }
 async function spAct(uid,st){ try{ await rpc("admin_set_status",{uid:uid,st:st}); toast("تم"); loadAdmin(); }catch(e){ toast(String(e)); } }
+let roleArm="";
+async function spRoleArm(uid,role,nm){
+  if(roleArm!==uid+role){ roleArm=uid+role; toast(role==="admin"?("اضغط مرة ثانية لتأكيد تعيين "+(nm||"الأخصائي")+" مشرفًا"):("اضغط مرة ثانية لتأكيد إلغاء إشراف "+(nm||"الأخصائي"))); setTimeout(()=>{ if(roleArm===uid+role) roleArm=""; },4000); return; }
+  roleArm=""; try{ await rpc("admin_set_role",{uid:uid,new_role:role}); toast("تم"); loadAdmin(); }catch(e){ toast(String(e)); }
+}
 let delArm="";
 async function spDel(uid,nm){
   if(delArm!==uid){ delArm=uid; toast("اضغط حذف مرة ثانية لتأكيد حذف "+(nm||"الحساب")); setTimeout(()=>{ if(delArm===uid) delArm=""; },4000); return; }
