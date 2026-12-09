@@ -770,15 +770,15 @@ $("vidBtn").onclick = async ()=>{
   if(!curBen){ toast("اختر مستفيدًا أولًا"); return; }
   if(!picks.size){ toast("حدّد أهدافًا أولًا"); return; }
   const bn=benName(curBen).replace(/[\\/:*?"<>|]/g,"");
-  const vids=[...picks].map(c=>{ const g=bankBy(c)||{}; const m=g.media||{}; return m.video?{file:m.video,title:(g.title||c).replace(/[\\/:*?"<>|]/g,"")}:null; }).filter(Boolean);
+  const vids=[...picks].map(c=>{ const g=bankBy(c)||{}; const m=g.media||{}; return m.video?{file:m.video,code:c,title:(g.title||c).replace(/[\\/:*?"<>|]/g,"")}:null; }).filter(Boolean);
   if(!vids.length){ toast("لا توجد فيديوهات جاهزة للأهداف المحددة بعد"); return; }
   const btn=$("vidBtn"); btn.disabled=true; const old=btn.textContent; btn.textContent="جاري التحميل…";
   try{
-    const zip=new JSZip(); let got=0;
-    for(const v of vids){ const r=await fetch("assets/video/"+v.file); if(r.ok){ zip.file(bn+"-"+v.title+".mp4", await r.blob()); got++; } }
+    const zip=new JSZip(); let got=0; let idx="";
+    for(const v of vids){ const r=await fetch("assets/video/"+v.file); if(r.ok){ zip.file("goal-"+v.code+".mp4", await r.blob(), {compression:"STORE"}); idx+="goal-"+v.code+".mp4  =  "+v.title+"\r\n"; got++; } }
     if(!got){ toast("تعذر تحميل الفيديوهات"); return; }
-    const blob=await zip.generateAsync({type:"blob"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="فيديوهات الأهداف - "+benName(curBen)+".zip"; a.click();
+    zip.file("list.txt","\ufeff"+idx); const blob=await zip.generateAsync({type:"blob",compression:"STORE"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="goal-videos.zip"; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     toast("تم تحميل "+got+" فيديو");
   }catch(e){ toast("خطأ: "+e); }
