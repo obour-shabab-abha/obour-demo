@@ -219,3 +219,5 @@ img.g8neg{background-image:linear-gradient(to top left,transparent 43%,rgba(220,
 .g8negw::after{content:'';position:absolute;inset:0;background:linear-gradient(to top left,transparent 43%,rgba(220,38,38,.9) 44%,rgba(220,38,38,.9) 56%,transparent 57%);border-radius:10px;pointer-events:none}
 .g8negw img.g8pic{outline:3px solid rgba(220,38,38,.85);outline-offset:-3px}
 .g8bin img.g8pic{pointer-events:auto;cursor:pointer}.g8bin h4.g8lbl{cursor:pointer}
+.vid-dl{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:#0d9488;font-weight:700;font-size:.92rem;text-decoration:none}
+.vid-dl:hover{text-decoration:underline}

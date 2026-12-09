@@ -109,6 +109,8 @@
       <div id="bankTree"></div>
       <div class="row" style="margin-top:10px">
         <button id="saveWeekBtn">حفظ أهداف الأسبوع</button>
+        <button type="button" class="ghost" id="pptxBtn">تصدير PowerPoint لأولياء الأمور</button>
+        <button type="button" class="ghost" id="vidBtn">تحميل فيديوهات الأهداف</button>
         <span class="muted" id="curWeek"></span>
       </div>
     </div>
@@ -125,6 +127,8 @@
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
+<script src="vendor/jszip.min.js"></script>
+<script src="js/pptx.js?v=1"></script>
 <script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
@@ -192,7 +196,7 @@ async function boot(){
   $("app").classList.remove("hidden");
   if(me[0].role==="admin"){ $("adminCard").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
   bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
-  bank = await api("bank_goals?select=code,title,needs_text_review,domains(title,sort,stations(name,sort))&order=code.asc");
+  bank = await api("bank_goals?select=code,title,needs_text_review,media,parent_guide,domains(title,sort,stations(name,sort))&order=code.asc");
   renderBens();
   renderBank();
   if(bens[0]) selectBen(bens[0].id);
@@ -219,7 +223,9 @@ function copyText(t){
 function fallbackCopy(t){
   return new Promise(res=>{ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); res(); });
 }
+let benSeq = 0;
 async function selectBen(id){
+  const seq = ++benSeq;
   curBen = bens.find(b=>b.id===id);
   renderBens();
   const code = curBen.guardian_codes && curBen.guardian_codes[0] && curBen.guardian_codes[0].code;
@@ -232,10 +238,12 @@ async function selectBen(id){
   }
   // current week assignments
   const asg = await api("assignments?beneficiary_id=eq."+id+"&active=eq.true&select=goal_code,week_label,week_no,sort&order=sort.asc");
-  picks = new Set(asg.map(a=>a.goal_code));
-  if(asg[0]){ $("weekLabel").value = asg[0].week_label; $("weekNo").value = asg[0].week_no; $("curWeek").textContent = "الحالي: "+asg.length+" أهداف ("+asg[0].week_label+")"; }
-  else { $("curWeek").textContent = "لا أهداف مسندة بعد"; }
-  renderBankChecks();
+  if(seq === benSeq){ // skip if a newer selection or a manual edit happened while loading
+    picks = new Set(asg.map(a=>a.goal_code));
+    if(asg[0]){ $("weekLabel").value = asg[0].week_label; $("weekNo").value = asg[0].week_no; $("curWeek").textContent = "الحالي: "+asg.length+" أهداف ("+asg[0].week_label+")"; }
+    else { $("curWeek").textContent = "لا أهداف مسندة بعد"; }
+    renderBankChecks();
+  }
   renderDaily();
 }
 
@@ -260,7 +268,7 @@ function renderBank(){
       dv.goals.forEach(g=>{
         const lab = document.createElement("label"); lab.className="goal-item";
         const cb = document.createElement("input"); cb.type="checkbox"; cb.dataset.code=g.code;
-        cb.onchange = ()=>{ cb.checked ? picks.add(g.code) : picks.delete(g.code); updCount(); };
+        cb.onchange = ()=>{ benSeq++; cb.checked ? picks.add(g.code) : picks.delete(g.code); updCount(); };
         const sp = document.createElement("span");
         sp.innerHTML = esc(g.title) + (g.needs_text_review ? ' <span class="flag">(مراجعة نص)</span>' : '');
         lab.appendChild(cb); lab.appendChild(sp);
@@ -286,11 +294,11 @@ function updCount(){
     const x = document.createElement("button");
     x.type = "button"; x.textContent = "×"; x.title = "إزالة";
     x.style.cssText = "border:0;background:none;color:#b91c1c;font-weight:700;cursor:pointer;padding:0";
-    x.onclick = ()=>{ picks.delete(c); renderBankChecks(); };
+    x.onclick = ()=>{ benSeq++; picks.delete(c); renderBankChecks(); };
     chip.appendChild(x); box.appendChild(chip);
   });
 }
-$("clearPicksBtn").onclick = ()=>{ picks.clear(); renderBankChecks(); };
+$("clearPicksBtn").onclick = ()=>{ benSeq++; picks.clear(); renderBankChecks(); };
 
 async function saveWeek(){
   if(!curBen) return;
@@ -488,6 +496,41 @@ $("pendOut").onclick=()=>{ sessionStorage.removeItem("obour_sp_token"); location
 $("loginBtn").onclick = login;
 $("logoutBtn").onclick = ()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
 $("saveWeekBtn").onclick = saveWeek;
+function bankBy(c){ return bank.find(g=>g.code===c); }
+$("pptxBtn").onclick = async ()=>{
+  if(!curBen){ toast("اختر مستفيدًا أولًا"); return; }
+  if(!picks.size){ toast("حدّد أهدافًا أولًا"); return; }
+  const btn=$("pptxBtn"); btn.disabled=true;
+  try{
+    const goals=[...picks].map(c=>{
+      const g=bankBy(c)||{};
+      const pg=g.parent_guide||{};
+      const st=g.domains&&g.domains.stations?g.domains.stations.name:"";
+      return { khidma:"التأهيلية", majal:pg.majal||st||"—", hadaf:g.title||c,
+        tatbiq:(pg.tatbiq&&pg.tatbiq.length?pg.tatbiq:[g.title||""]) };
+    });
+    await ObourPptx.build(goals, "الخطة التأهيلية - "+benName(curBen)+".pptx");
+    toast("تم تصدير "+goals.length+(goals.length>2?" شرائح":" شريحة"));
+  }catch(e){ toast("خطأ: "+e); }
+  btn.disabled=false;
+};
+$("vidBtn").onclick = async ()=>{
+  if(!curBen){ toast("اختر مستفيدًا أولًا"); return; }
+  if(!picks.size){ toast("حدّد أهدافًا أولًا"); return; }
+  const vids=[...picks].map(c=>{ const m=(bankBy(c)||{}).media||{}; return m.video; }).filter(Boolean);
+  if(!vids.length){ toast("لا توجد فيديوهات جاهزة للأهداف المحددة بعد"); return; }
+  const btn=$("vidBtn"); btn.disabled=true; const old=btn.textContent; btn.textContent="جاري التحميل…";
+  try{
+    const zip=new JSZip(); let got=0;
+    for(const v of vids){ const r=await fetch("assets/video/"+v); if(r.ok){ zip.file(v, await r.blob()); got++; } }
+    if(!got){ toast("تعذر تحميل الفيديوهات"); return; }
+    const blob=await zip.generateAsync({type:"blob"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="فيديوهات الأهداف - "+benName(curBen)+".zip"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    toast("تم تحميل "+got+" فيديو");
+  }catch(e){ toast("خطأ: "+e); }
+  btn.disabled=false; btn.textContent=old;
+};
 $("copyDailyBtn").onclick = ()=>{ copyText($("dailyBody").dataset.text||"").then(()=>toast("تم نسخ الملخص")); };
 $("exportBtn").onclick = exportLog;
 $("deleteBtn").onclick = deleteLog;

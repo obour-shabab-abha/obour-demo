@@ -350,7 +350,7 @@ function renderGoalIntro(g){
   gpairs.forEach(function(kv){ gd.appendChild(el("p",null,"<b>"+kv[0]+":</b> "+kv[1])); });
   if(g.criterion) gd.appendChild(el("p",null,"<b>المعيار:</b> يُتقن الهدف "+g.criterion));
   if(g.steps&&g.steps.length){ var ol=el("ol",null,g.steps.map(function(st){return "<li>"+st+"</li>";}).join("")); gd.appendChild(el("p",null,"<b>خطوات الهدف:</b>")); gd.appendChild(ol); }
-  if(g.video){ var vw=el("div","video-wrap"); var vd=el("video"); vd.controls=true; vd.setAttribute("playsinline",""); vd.preload="metadata"; vd.src="assets/video/"+g.video; vd.style.width="100%"; vd.style.borderRadius="14px"; vd.onerror=function(){ vw.innerHTML="<div class=\"result-row\">"+ic("film",16)+" <span>الفيديو التوضيحي</span><b>يُضاف قريبًا</b></div>"; }; vw.appendChild(vd); gd.appendChild(vw); } else gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>يُضاف قريبًا</b>"));
+  if(g.video){ var vw=el("div","video-wrap"); var vd=el("video"); vd.controls=true; vd.setAttribute("playsinline",""); vd.preload="metadata"; vd.src="assets/video/"+g.video; vd.style.width="100%"; vd.style.borderRadius="14px"; vd.onerror=function(){ vw.innerHTML="<div class=\"result-row\">"+ic("film",16)+" <span>الفيديو التوضيحي</span><b>يُضاف قريبًا</b></div>"; }; vw.appendChild(vd); var vdl=el("a","vid-dl",ic("dl",16)+" تحميل الفيديو"); vdl.href="assets/video/"+g.video; vdl.setAttribute("download",g.video); vw.appendChild(vdl); gd.appendChild(vw); } else gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>يُضاف قريبًا</b>"));
   sc.appendChild(gd);
   root.appendChild(sc);
 }
