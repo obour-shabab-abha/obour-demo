@@ -404,6 +404,18 @@ function renderGoalIntro(g){
   if(g.steps&&g.steps.length){ var ol=el("ol",null,g.steps.map(function(st){return "<li>"+st+"</li>";}).join("")); gd.appendChild(el("p",null,"<b>خطوات الهدف:</b>")); gd.appendChild(ol); }
   if(g.video){ var vw=el("div","video-wrap"); var vd=el("video"); vd.controls=true; vd.setAttribute("playsinline",""); vd.preload="metadata"; vd.src="assets/video/"+g.video; vd.style.width="100%"; vd.style.borderRadius="14px"; vd.onerror=function(){ vw.innerHTML="<div class=\"result-row\">"+ic("film",16)+" <span>الفيديو التوضيحي</span><b>يُضاف قريبًا</b></div>"; }; vw.appendChild(vd); var vdl=el("a","vid-dl",ic("dl",16)+" تحميل الفيديو"); vdl.href="assets/video/"+g.video; vdl.setAttribute("download",((bName()||"").replace(/[\\/:*?"<>|]/g,"")?(bName().replace(/[\\/:*?"<>|]/g,"")+"-"):"")+((g.title||g.video).replace(/[\\/:*?"<>|]/g,""))+".mp4"); vw.appendChild(vdl); gd.appendChild(vw); } else gd.appendChild(el("div","result-row",ic("film",16)+" <span>فيديو توضيحي للهدف</span><b>يُضاف قريبًا</b>"));
   sc.appendChild(gd);
+  fetch("assets/worksheets/manifest.json").then(function(r){ return r.ok?r.json():{}; }).then(function(m){
+    var w=m&&m[g.code]; if(!w||!w.n) return;
+    var ws=el("div","section");
+    ws.appendChild(el("h3",null,"ورقة عمل للطباعة"));
+    ws.appendChild(el("p",null,"أوراق عمل تدعم هذا الهدف ("+w.n+"). اطبعوها على ورق A4 ودرّبوا الطفل عليها بجانب الأنشطة. تبدأ من الأسهل وتتدرج."));
+    for(var i=1;i<=w.n;i++){
+      var a=el("a","big-btn ghost","ورقة العمل "+i+" من "+w.n+" (PDF)");
+      a.href="assets/worksheets/"+g.code+"-"+i+".pdf"; a.target="_blank"; a.rel="noopener"; a.style.display="block"; a.style.textAlign="center"; a.style.margin="6px 0"; a.style.textDecoration="none";
+      ws.appendChild(a);
+    }
+    sc.appendChild(ws);
+  }).catch(function(){});
   root.appendChild(sc);
 }
 
