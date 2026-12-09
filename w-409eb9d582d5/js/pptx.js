@@ -12,6 +12,7 @@ var ObourPptx = (function(){
   var CT_SLIDE = '<Override PartName="/ppt/slides/slide{N}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
   var PRES_REL = '<Relationship Id="rIdS{N}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide{N}.xml"/>';
 
+  var TATBIQ_TEXT = "اختاروا مكانًا هادئًا بدون مشتتات، واجلسوا بجانب الطفل والجوال بيدكم لتطبيق البرنامج، في وقت ثابت كل يوم لمدة عشر إلى خمس عشرة دقيقة. ابدؤوا الجلسة بذكر الهدف بجملة بسيطة، ثم دعوا الطفل يستمع ويجرب وحده أولًا، وانتظروا قليلًا قبل التدخل. عزّزوا كل محاولة فورًا بكلمة مثل أحسنت وبابتسامة أو تصفيق، حتى لو كانت الإجابة غير صحيحة. وإذا تعثر الطفل فلا تصححوا بحدة، بل أعيدوا التعليمة بهدوء، ثم أشيروا إلى الإجابة، ثم ساعدوه بيده، وقللوا المساعدة تدريجيًا، وإن تعب فتوقفوا وأكملوا لاحقًا. وفي النهاية يحفظ التطبيق نتيجة الأنشطة ويراها الأخصائي، وإذا دربتم بدونه فدوّنوا التاريخ، وهل أنجز الطفل وحده أو بمساعدة، وأي صعوبة لاحظتموها.";
   function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
   // a run whose text is only dots / ellipsis / spaces
   var DOTRUN = /<a:r><a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr><a:t>[.…\s]+<\/a:t><\/a:r>/g;
@@ -32,6 +33,22 @@ var ObourPptx = (function(){
   }
 
   function fillSlide(xml, g){
+    // bottom family-card: clean RTL right-aligned text with explicit sizes (template had default 18pt that overflowed)
+    xml = xml.replace(/(name="مستطيل: زوايا مستديرة 33"(?:(?!<\/p:sp>)[\s\S])*?)<p:txBody>[\s\S]*?<\/p:txBody>/, function(m0, head){
+      var F = '<a:latin typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/><a:cs typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/>';
+      var GRAY = '<a:solidFill><a:schemeClr val="bg1"><a:lumMod val="25000"/></a:schemeClr></a:solidFill>';
+      var TEAL = '<a:solidFill><a:schemeClr val="tx2"><a:lumMod val="50000"/></a:schemeClr></a:solidFill>';
+      function P(txt, sz, b, fill, bef){
+        return '<a:p><a:pPr algn="r" rtl="1"><a:lnSpc><a:spcPct val="98000"/></a:lnSpc><a:spcBef><a:spcPts val="' + bef + '"/></a:spcBef></a:pPr><a:r><a:rPr lang="ar-SA" sz="' + sz + '"' + (b ? ' b="1"' : '') + ' dirty="0">' + fill + F + '</a:rPr><a:t>' + txt + '</a:t></a:r></a:p>';
+      }
+      return head + '<p:txBody><a:bodyPr rtlCol="1" lIns="216000" rIns="216000" tIns="235000" bIns="30000" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>' +
+        P("الأسرة شريك النجاح في الرحلة التأهيلية", 1400, true, GRAY, 0) +
+        P("نؤكد على أهمية دوركم في تطبيق الأهداف مع المستفيد/ة بشكل مستمر، والحرص على التواصل معنا ورفع أي صعوبات أو تحديات تواجهكم؛ لنتمكن من تقديم الدعم والتوجيه المناسب لتحقيق أهداف الخطة التأهيلية عن بُعد.", 1050, false, GRAY, 200) +
+        P("كما نتيح لكم فرصة الالتحاق بالتدريب المباشر عبر رابط تطبيق زوم لتعزيز مهاراتكم وتطبيق الأهداف بفاعلية.", 1050, false, GRAY, 200) +
+        P("«معًا نحقق التقدم ونصنع الفرق»", 1250, true, TEAL, 300) + '</p:txBody>';
+    });
+    // give the info box more room (moved up and taller) so the 5-step guide fits above the footer card
+    xml = xml.replace('<a:off x="563270" y="1104571"/><a:ext cx="7566512" cy="1762988"/>', '<a:off x="563270" y="640000"/><a:ext cx="7566512" cy="2600000"/>');
     var fields = [["الخدمة", g.khidma], ["المجال", g.majal], ["الهدف", g.hadaf]];
     var fi = 0;
     var valueRuns = [];
@@ -61,12 +78,14 @@ var ObourPptx = (function(){
         return para + SPACERUN + (valueRuns[i] || "");
       });
     });
-    // طريقة التطبيق: one justified RTL paragraph under its label line
+    // طريقة التطبيق: numbered step-by-step guide for the parent (generic, same for every goal),
+    // plus an optional goal-specific line when the bank has one. Bold lead word, regular body.
     if(tatbiqRpr){
-      var lines = (g.tatbiq || []).filter(function(l){ return String(l).trim() !== ""; });
-      var body = esc(lines.join(" "));
-      var para = '<a:p><a:pPr algn="just" rtl="1"/><a:r>' + tatbiqRpr + '<a:t>' + body + '</a:t></a:r></a:p>';
-      xml = xml.replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*?\u0001(?:(?!<\/a:p>)[\s\S])*?<\/a:p>/, para);
+      var small = tatbiqRpr.replace(/ sz="\d+"/, "").replace(/<a:rPr /, '<a:rPr sz="1200" ');
+      var own = (g.tatbiq || []).filter(function(l){ return String(l).trim() !== ""; });
+      var body = (own.length ? own.join(" ") + " " : "") + TATBIQ_TEXT;
+      var paras = '<a:p><a:pPr algn="just" rtl="1"><a:spcBef><a:spcPts val="900"/></a:spcBef></a:pPr><a:r>' + small + '<a:t>' + esc(body) + '</a:t></a:r></a:p>';
+      xml = xml.replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*?\u0001(?:(?!<\/a:p>)[\s\S])*?<\/a:p>/, paras);
     }
     return xml;
   }
