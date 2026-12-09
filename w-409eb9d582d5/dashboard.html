@@ -52,6 +52,9 @@
   #loginCard #loginBtn { width: 100%; padding: 13px; font-size: 1.05rem; margin-top: 2px; }
 .dov{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem}.ovb{color:#0f172a;font-weight:700;min-width:30px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ovb.sel{background:var(--c);color:#fff!important;border-color:var(--c)}.ovb.rst{color:#991b1b;margin-inline-start:6px}.dlvl small{opacity:.7}
 .dtr{display:flex;align-items:center;gap:8px;margin-top:8px}.dtrl{font-size:.74rem;color:#64748b}.dtrend{width:150px;height:44px;background:#f8fafc;border-radius:8px}.dwarn{margin-top:8px;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:.8rem;line-height:1.5}.dwarn.gap{background:#fffbeb;color:#92400e}.dcard.alert{box-shadow:0 0 0 2px #fca5a5}.dalert{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fef2f2;color:#991b1b;font-size:.85rem;line-height:1.6}.dalert.gap{background:#fffbeb;color:#92400e}
+.navbar{display:flex;gap:8px;margin:0 0 12px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:5}
+.nav-btn{flex:1;margin:0;background:transparent;color:#0e8791;border:0;box-shadow:none;font-weight:700}
+.nav-btn.sel{background:#0e8791;color:#fff}
 </style>
 <link rel="icon" href="assets/img/logo.png">
 <meta name="theme-color" content="#0E6A73">
@@ -99,14 +102,8 @@
   </div>
 
   <div id="app" class="hidden">
-    <div class="card hidden" id="adminCard">
-      <h2>الأخصائيون (المشرف)</h2>
-      <div id="specList"></div>
-      <h2 style="margin-top:14px">نقل مستفيد إلى أخصائي آخر</h2>
-      <div class="row"><select id="mvBen" style="padding:8px;border-radius:8px"></select><select id="mvTo" style="padding:8px;border-radius:8px"></select><button class="ghost" id="mvBtn">نقل</button></div>
-      <p class="muted" style="margin-top:6px">المشرف يرى كل المستفيدين للقراءة فقط. حذف حساب أخصائي يتطلب نقل مستفيديه أولًا.</p>
-    </div>
-
+    <nav id="navBar" class="navbar hidden"><button type="button" id="navHome" class="nav-btn sel">الرئيسية</button><button type="button" id="navAdmin" class="nav-btn">الإدارة</button></nav>
+    <div id="homeView">
     <div class="card" id="deptCard">
       <h2>الأقسام</h2>
       <p class="muted" id="deptHint">اختر القسم.</p>
@@ -162,13 +159,24 @@
     </div>
     </div>
     </div>
+    </div>
+    <div id="adminView" class="hidden">
+    <div class="card" id="adminCard">
+      <h2>الأخصائيون (المشرف)</h2>
+      <div id="specList"></div>
+      <h2 style="margin-top:14px">نقل مستفيد إلى أخصائي آخر</h2>
+      <div class="row"><select id="mvBen" style="padding:8px;border-radius:8px"></select><select id="mvTo" style="padding:8px;border-radius:8px"></select><button class="ghost" id="mvBtn">نقل</button></div>
+      <p class="muted" style="margin-top:6px">المشرف يرى كل المستفيدين للقراءة فقط. حذف حساب أخصائي يتطلب نقل مستفيديه أولًا.</p>
+    </div>
+
+    </div>
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
 <script src="js/calls.js?v=1"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="js/pptx.js?v=3"></script>
-<script src="js/pwa.js?v=54"></script>
+<script src="js/pwa.js?v=55"></script>
 <script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
@@ -330,7 +338,7 @@ async function boot(){
     return;
   }
   $("app").classList.remove("hidden");
-  if(me[0].role==="admin"){ $("adminCard").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
+  if(me[0].role==="admin"){ $("navBar").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
   bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
   bank = await api("bank_goals?select=code,title,needs_text_review,media,parent_guide,domains(title,sort,stations(name,sort))&order=code.asc");
   renderBens();
@@ -587,7 +595,7 @@ async function addBen(){
   await api("guardian_codes",{method:"POST",body:JSON.stringify({code:rnd(36),beneficiary_id:rows[0].id})});
   $("nbFirst").value=""; $("nbFather").value=""; toast("تمت الإضافة");
   bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
-  renderBens(); if(!curBen&&bens[0]) selectBen(bens[0].id); if($("adminCard")&&!$("adminCard").classList.contains("hidden")) loadAdmin();
+  renderBens(); if(!curBen&&bens[0]) selectBen(bens[0].id); if($("navBar")&&!$("navBar").classList.contains("hidden")) loadAdmin();
 }
 let SP=[];
 async function loadAdmin(){
@@ -632,6 +640,8 @@ async function spDel(uid,nm){
 $("mvBtn").onclick=async()=>{ try{ await rpc("admin_reassign",{ben:$("mvBen").value,to_uid:$("mvTo").value}); toast("تم النقل"); loadAdmin(); }catch(e){ toast(String(e)); } };
 $("nbBtn").onclick=()=>addBen().catch(e=>toast(String(e)));
 $("modeLink").onclick=e=>{ e.preventDefault(); setMode(!regMode); };
+function showView(v){ const a=v==="admin"; $("adminView").classList.toggle("hidden",!a); $("homeView").classList.toggle("hidden",a); $("navAdmin").classList.toggle("sel",a); $("navHome").classList.toggle("sel",!a); window.scrollTo(0,0); }
+$("navHome").onclick=()=>showView("home"); $("navAdmin").onclick=()=>showView("admin");
 $("pendOut").onclick=doLogout;
 $("loginBtn").onclick = login;
 $("logoutBtn").onclick = doLogout;
