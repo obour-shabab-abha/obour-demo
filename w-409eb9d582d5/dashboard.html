@@ -517,12 +517,13 @@ $("pptxBtn").onclick = async ()=>{
 $("vidBtn").onclick = async ()=>{
   if(!curBen){ toast("اختر مستفيدًا أولًا"); return; }
   if(!picks.size){ toast("حدّد أهدافًا أولًا"); return; }
-  const vids=[...picks].map(c=>{ const m=(bankBy(c)||{}).media||{}; return m.video; }).filter(Boolean);
+  const bn=benName(curBen).replace(/[\\/:*?"<>|]/g,"");
+  const vids=[...picks].map(c=>{ const g=bankBy(c)||{}; const m=g.media||{}; return m.video?{file:m.video,title:(g.title||c).replace(/[\\/:*?"<>|]/g,"")}:null; }).filter(Boolean);
   if(!vids.length){ toast("لا توجد فيديوهات جاهزة للأهداف المحددة بعد"); return; }
   const btn=$("vidBtn"); btn.disabled=true; const old=btn.textContent; btn.textContent="جاري التحميل…";
   try{
     const zip=new JSZip(); let got=0;
-    for(const v of vids){ const r=await fetch("assets/video/"+v); if(r.ok){ zip.file(v, await r.blob()); got++; } }
+    for(const v of vids){ const r=await fetch("assets/video/"+v.file); if(r.ok){ zip.file(bn+"-"+v.title+".mp4", await r.blob()); got++; } }
     if(!got){ toast("تعذر تحميل الفيديوهات"); return; }
     const blob=await zip.generateAsync({type:"blob"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="فيديوهات الأهداف - "+benName(curBen)+".zip"; a.click();
