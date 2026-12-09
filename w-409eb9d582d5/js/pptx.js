@@ -16,6 +16,16 @@ var ObourPptx = (function(){
   // a run whose text is only dots / ellipsis / spaces
   var DOTRUN = /<a:r><a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr><a:t>[.…\s]+<\/a:t><\/a:r>/g;
 
+  var BLACK = '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>';
+  // Rewrite a dotted run's rPr for filled text: solid black, label size (drop the
+  // smaller dots size), Arabic lang. Template dots are accent5/lumMod 75% = faded gray.
+  function inkRpr(run){
+    return run
+      .replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/, BLACK)
+      .replace(/ sz="\d+"/, "")
+      .replace(/lang="[^"]*"/, 'lang="ar-SA"');
+  }
+
   function fillSlide(xml, g){
     var fields = [g.khidma, g.majal, g.hadaf];
     var fi = 0;
@@ -24,11 +34,11 @@ var ObourPptx = (function(){
     xml = xml.replace(DOTRUN, function(run){
       if(fi < 3){
         var val = esc(fields[fi++] || "");
-        return run.replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1" + val + "$2");
+        return inkRpr(run).replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1" + val + "$2");
       }
       // first طريقة التطبيق dotted run: mark with a sentinel, keep its run style; drop the rest
       if(!tatbiqRpr){
-        tatbiqRpr = (run.match(/<a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr>/) || [""])[0];
+        tatbiqRpr = (inkRpr(run).match(/<a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr>/) || [""])[0];
         return run.replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1\u0001$2");
       }
       return "";
@@ -43,6 +53,11 @@ var ObourPptx = (function(){
       // Replace the whole paragraph holding the sentinel
       xml = xml.replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*?\u0001(?:(?!<\/a:p>)[\s\S])*?<\/a:p>/, paras);
     }
+    // gap between value and label: a mid-paragraph space run (trailing spaces get trimmed)
+    var SPACERUN = '<a:r><a:rPr lang="ar-SA" dirty="0"><a:latin typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/><a:cs typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/></a:rPr><a:t> </a:t></a:r>';
+    ["الخدمة","المجال","الهدف"].forEach(function(L){
+      xml = xml.replace(new RegExp('(<a:r><a:rPr(?:(?!</a:rPr>)[\\s\\S])*?</a:rPr><a:t>' + L + ':</a:t></a:r>)'), SPACERUN + "$1");
+    });
     return xml;
   }
 
@@ -77,5 +92,5 @@ var ObourPptx = (function(){
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
   }
-  return { build: build };
+  return { build: build, _fill: fillSlide };
 })();
