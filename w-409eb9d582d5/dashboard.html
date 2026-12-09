@@ -81,7 +81,7 @@
 <header class="brandbar"><div class="in">
   <img src="assets/img/logo.png" alt="شعار عبور">
   <div class="tt"><h1>لوحة المختص</h1><p>عبور للرعاية والتأهيل · فرع شباب شمال أبها</p></div>
-  <button id="logoutBtn" class="ghost hidden">خروج</button>
+  <button id="bellBtn" class="ghost hidden" type="button" title="الإشعارات" style="position:relative;margin-inline-end:6px">🔔<span id="bellBadge" class="hidden" style="position:absolute;top:-6px;inset-inline-start:-6px;background:#dc2626;color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px"></span></button><button id="logoutBtn" class="ghost hidden">خروج</button>
 </div></header>
 <main>
   <div id="loginCard" class="card hidden">
@@ -173,6 +173,11 @@
     </div>
   </div>
 </main>
+<div id="notifPanel" class="hidden" style="position:fixed;top:60px;inset-inline-start:8px;inset-inline-end:8px;max-width:440px;margin-inline:auto;z-index:50;background:#fff;border:1px solid #cbd5d3;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-height:70vh;overflow:auto;padding:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>الإشعارات</b><span><button type="button" class="ghost" id="nfRead">تعليم الكل كمقروء</button> <button type="button" class="ghost" id="nfClose">✕</button></span></div>
+  <div id="nfPush" style="margin-bottom:8px"></div>
+  <div id="nfList"><p class="muted">لا إشعارات.</p></div>
+</div>
 <div id="toast" class="hidden"><span></span></div>
 <script src="js/calls.js?v=2"></script>
 <script src="vendor/jszip.min.js"></script>
@@ -204,7 +209,7 @@ function refreshSess(){
   return _rf;
 }
 async function freshToken(){ if(token && sess && sess.r && jwtExp(token) < Date.now()/1000+90) await refreshSess(); }
-function endSession(){ try{ localStorage.removeItem(SK); }catch(e){} sessionStorage.removeItem("obour_sp_token"); token=""; sess=null; }
+function endSession(){ try{ localStorage.removeItem(SK); }catch(e){} sessionStorage.removeItem("obour_sp_token"); token=""; sess=null; try{ if(nfTimer) clearInterval(nfTimer); $("bellBtn").classList.add("hidden"); $("notifPanel").classList.add("hidden"); }catch(e){} }
 function doLogout(){
   const t=token; endSession();
   try{ fetch(SUPA+"/auth/v1/logout",{method:"POST",headers:{"apikey":PK,"Authorization":"Bearer "+t},keepalive:true}).catch(()=>{}); }catch(e){}
@@ -281,6 +286,67 @@ function closeDept(){ curDept=null; $("deptView").classList.add("hidden"); $("de
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="deptBack") closeDept(); });
 
 
+
+/* ===== الإشعارات: قائمة داخل التطبيق + إشعار فوري (Web Push) ===== */
+const VAPID_PUB="BGyx9s_3HWCvEzbrGYLA9P2CDRt2IYv2G1tihzRq8R7ygkKq3omFObbpSFW8iJYj07Myd1wHygYJVDQE3B1L5zY";
+let nfItems=[], nfSeen=null, nfTimer=null;
+function nfAgo(iso){ const m=Math.round((Date.now()-new Date(iso))/60000); if(m<1) return "الآن"; if(m<60) return "قبل "+m+" د"; const h=Math.round(m/60); if(h<24) return "قبل "+h+" س"; return new Date(iso).toLocaleDateString("ar-SA"); }
+async function nfLoad(quiet){
+  try{
+    const rows=await api("notifications?select=id,kind,title,body,created_at,read_at&order=created_at.desc&limit=40");
+    nfItems=rows||[];
+    const unread=nfItems.filter(n=>!n.read_at);
+    const b=$("bellBadge"); b.textContent=unread.length>9?"9+":unread.length; b.classList.toggle("hidden",!unread.length);
+    if(nfSeen!==null && !quiet){ const fresh=unread.filter(n=>!nfSeen.has(n.id)); if(fresh.length) toast(fresh[0].title+": "+fresh[0].body); }
+    nfSeen=new Set(nfItems.map(n=>n.id));
+    if(!$("notifPanel").classList.contains("hidden")) nfRender();
+  }catch(e){}
+}
+function nfRender(){
+  const box=$("nfList"); box.innerHTML="";
+  if(!nfItems.length){ box.innerHTML='<p class="muted">لا إشعارات.</p>'; return; }
+  nfItems.forEach(n=>{
+    const d=document.createElement("div");
+    d.style.cssText="padding:8px 10px;border-radius:10px;margin-bottom:6px;border:1px solid "+(n.read_at?"#e2e8e6":"#0e8791")+";background:"+(n.read_at?"#fff":"#eef7f8");
+    d.innerHTML='<div style="font-weight:700">'+(n.kind==="call"?"📞 ":"📚 ")+esc(n.title)+'</div><div>'+esc(n.body)+'</div><div class="muted" style="font-size:12px">'+nfAgo(n.created_at)+'</div>';
+    box.appendChild(d);
+  });
+}
+function pushSupported(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+function u8(b64){ const p="=".repeat((4-b64.length%4)%4), s=atob((b64+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(s,c=>c.charCodeAt(0)); }
+async function nfPushState(){
+  const box=$("nfPush"); box.innerHTML="";
+  const ios=/iphone|ipad/i.test(navigator.userAgent), standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(!pushSupported()){ box.innerHTML='<p class="muted" style="font-size:13px">'+(ios&&!standalone?'للإشعارات الفورية على الآيفون: أضف التطبيق إلى الشاشة الرئيسية ثم افتحه منها وفعّل الإشعارات.':'هذا المتصفح لا يدعم الإشعارات الفورية. الإشعارات تظهر هنا داخل التطبيق.')+'</p>'; return; }
+  let sub=null; try{ const reg=await navigator.serviceWorker.ready; sub=await reg.pushManager.getSubscription(); }catch(e){}
+  if(sub && Notification.permission==="granted"){ box.innerHTML='<p class="muted" style="font-size:13px">✅ الإشعارات الفورية مفعّلة على هذا الجهاز.</p>'; return; }
+  if(Notification.permission==="denied"){ box.innerHTML='<p class="muted" style="font-size:13px">الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح.</p>'; return; }
+  const bt=document.createElement("button"); bt.type="button"; bt.className="ghost"; bt.textContent="🔔 تفعيل الإشعارات الفورية على هذا الجهاز";
+  bt.onclick=async()=>{
+    try{
+      const perm=await Notification.requestPermission(); if(perm!=="granted"){ toast("لم يتم السماح بالإشعارات"); return nfPushState(); }
+      const reg=await navigator.serviceWorker.ready;
+      let sub=await reg.pushManager.getSubscription();
+      if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(VAPID_PUB)});
+      const j=sub.toJSON();
+      await api("push_subs?on_conflict=endpoint",{method:"POST",headers:Object.assign(hdrs(),{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({user_id:UID,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth})});
+      toast("تم تفعيل الإشعارات"); nfPushState();
+    }catch(e){ toast("تعذّر التفعيل: "+String(e&&e.message||e)); }
+  };
+  box.appendChild(bt);
+}
+function nfInit(){
+  $("bellBtn").classList.remove("hidden");
+  $("bellBtn").onclick=()=>{ const p=$("notifPanel"); p.classList.toggle("hidden"); if(!p.classList.contains("hidden")){ nfRender(); nfPushState(); nfLoad(true); } };
+  $("nfClose").onclick=()=>$("notifPanel").classList.add("hidden");
+  $("nfRead").onclick=async()=>{ try{ await api("notifications?read_at=is.null",{method:"PATCH",headers:Object.assign(hdrs(),{Prefer:"return=minimal"}),body:JSON.stringify({read_at:new Date().toISOString()})}); }catch(e){} nfLoad(true); };
+  nfLoad(true);
+  if(nfTimer) clearInterval(nfTimer);
+  nfTimer=setInterval(()=>{ if(!document.hidden) nfLoad(false); },30000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) nfLoad(false); });
+  if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.t==="push") nfLoad(false); });
+}
+
 function toast(t){ const d=$("toast"); d.querySelector("span").textContent=t; d.classList.remove("hidden"); setTimeout(()=>d.classList.add("hidden"),2200); }
 function hdrs(){ return { "apikey": PK, "Authorization": "Bearer " + token, "Content-Type": "application/json" }; }
 async function api(path, opts){
@@ -339,6 +405,7 @@ async function boot(){
     return;
   }
   $("app").classList.remove("hidden");
+  try{ nfInit(); }catch(e){}
   if(me[0].role==="admin"){ $("navBar").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
   bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
   bank = await api("bank_goals?select=code,title,needs_text_review,media,parent_guide,domains(title,sort,stations(name,sort))&order=code.asc");

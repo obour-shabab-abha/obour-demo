@@ -1,7 +1,7 @@
-/* عبور SW. 20261209134234 is stamped by deploy.sh on every deploy, so a new build gets a new cache
+/* عبور SW. 20261209141210 is stamped by deploy.sh on every deploy, so a new build gets a new cache
    and old caches are deleted. Pages/JS/CSS are network-first (never stale after a deploy);
    only fonts, logo and icons are cache-first. API (Supabase), video and audio bypass the SW. */
-var V="obour-20261209134234";
+var V="obour-20261209141210";
 var SHELL=["assets/img/logo.png","assets/icons/icon-192.png","assets/icons/icon-512.png","assets/icons/maskable-512.png","assets/icons/apple-touch-icon.png",
   "assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 self.addEventListener("install",function(e){
@@ -25,4 +25,21 @@ self.addEventListener("fetch",function(e){
     if(n&&n.ok&&n.type==="basic"){ var c=n.clone(); caches.open(V).then(function(ch){ ch.put(r,c); }); }
     return n;
   }).catch(function(){ return caches.match(r).then(function(h){ return h||(r.mode==="navigate"?caches.match("index.html"):Response.error()); }); }));
+});
+
+// Web Push: show the notification and tell open pages to refresh their feed
+self.addEventListener("push",function(e){
+  var d={}; try{ d=e.data?e.data.json():{}; }catch(x){ d={title:"عبور",body:e.data?e.data.text():""}; }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title||"عبور",{body:d.body||"",icon:"assets/icons/icon-192.png",badge:"assets/icons/icon-192.png",tag:d.tag||"obour",renotify:true,dir:"rtl",lang:"ar",data:{url:d.url||"dashboard.html"}}),
+    self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){ cs.forEach(function(c){ c.postMessage({t:"push"}); }); })
+  ]));
+});
+self.addEventListener("notificationclick",function(e){
+  e.notification.close();
+  var url=(e.notification.data&&e.notification.data.url)||"dashboard.html";
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){
+    for(var i=0;i<cs.length;i++){ if(cs[i].url.indexOf("dashboard.html")>=0&&"focus" in cs[i]) return cs[i].focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
