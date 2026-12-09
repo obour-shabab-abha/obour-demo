@@ -49,3 +49,4 @@ body:has(#loginCard:not(.hidden)) .brandbar{display:none}
 #loginCard input:focus{outline:none}
 #modeLink{color:var(--brand-dd)!important}
 .row{gap:10px}
+.brandbar{padding-top:env(safe-area-inset-top)}

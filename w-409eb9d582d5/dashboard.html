@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>لوحة المختص - عبور</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -54,7 +54,15 @@
 .dtr{display:flex;align-items:center;gap:8px;margin-top:8px}.dtrl{font-size:.74rem;color:#64748b}.dtrend{width:150px;height:44px;background:#f8fafc;border-radius:8px}.dwarn{margin-top:8px;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:.8rem;line-height:1.5}.dwarn.gap{background:#fffbeb;color:#92400e}.dcard.alert{box-shadow:0 0 0 2px #fca5a5}.dalert{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fef2f2;color:#991b1b;font-size:.85rem;line-height:1.6}.dalert.gap{background:#fffbeb;color:#92400e}
 </style>
 <link rel="icon" href="assets/img/logo.png">
-<link rel="stylesheet" href="css/brand.css?v=1">
+<meta name="theme-color" content="#23BFCB">
+<link rel="manifest" href="manifest-specialist.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عبور">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="stylesheet" href="css/brand.css?v=2">
 </head>
 <body>
 <header class="brandbar"><div class="in">
@@ -132,6 +140,7 @@
 <div id="toast" class="hidden"><span></span></div>
 <script src="vendor/jszip.min.js"></script>
 <script src="js/pptx.js?v=3"></script>
+<script src="js/pwa.js?v=1"></script>
 <script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
