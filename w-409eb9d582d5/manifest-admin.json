@@ -1,7 +1,7 @@
 {
  "id": "obour-admin",
- "name": "عبور عن بُعد",
- "short_name": "عبور",
+ "name": "عبور للأخصائيين - الإدارة",
+ "short_name": "عبور إدارة",
  "description": "لوحة التحكم - عبور",
  "lang": "ar",
  "dir": "rtl",
@@ -10,28 +10,28 @@
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#ffffff",
- "theme_color": "#23BFCB",
+ "theme_color": "#0E6A73",
  "icons": [
   {
-   "src": "assets/icons/icon-192.png",
+   "src": "assets/icons/spec-icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "assets/icons/icon-512.png",
+   "src": "assets/icons/spec-icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "assets/icons/maskable-192.png",
+   "src": "assets/icons/spec-maskable-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "assets/icons/maskable-512.png",
+   "src": "assets/icons/spec-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

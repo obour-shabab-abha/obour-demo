@@ -1,8 +1,8 @@
 {
  "id": "obour-app",
- "name": "عبور عن بُعد",
- "short_name": "عبور",
- "description": "حقيبة عبور التدريبية للمستفيد وولي الأمر",
+ "name": "عبور للمستفيدين",
+ "short_name": "عبور مستفيدين",
+ "description": "برنامج عبور التدريبي للمستفيد وولي الأمر",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "index.html?source=pwa",
@@ -10,28 +10,28 @@
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#ffffff",
- "theme_color": "#23BFCB",
+ "theme_color": "#F2A02B",
  "icons": [
   {
-   "src": "assets/icons/icon-192.png",
+   "src": "assets/icons/ben-icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "assets/icons/icon-512.png",
+   "src": "assets/icons/ben-icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "assets/icons/maskable-192.png",
+   "src": "assets/icons/ben-maskable-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "assets/icons/maskable-512.png",
+   "src": "assets/icons/ben-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

@@ -5,6 +5,7 @@
       reg.addEventListener("updatefound",function(){ var n=reg.installing; if(n) n.addEventListener("statechange",function(){ if(n.state==="installed"&&navigator.serviceWorker.controller){ n.postMessage("skip"); } }); });
     }).catch(function(){}); });
   }
+  var BEN=!/dashboard|admin/.test(location.pathname), APPN=BEN?"عبور للمستفيدين":"عبور للأخصائيين", ICON=BEN?"assets/icons/ben-icon-192.png":"assets/icons/spec-icon-192.png";
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
   if(standalone) return;
   var DK="obour_pwa_dismissed", dismissed=false; try{ dismissed=Date.now()-(+localStorage.getItem(DK)||0) < 7*864e5; }catch(e){}
@@ -13,13 +14,13 @@
   function mk(html){
     if(bar||dismissed) return; bar=document.createElement("div"); bar.id="pwaBar"; bar.setAttribute("dir","rtl");
     bar.style.cssText="position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#fff;color:#2b3538;border:1px solid #bfeaef;border-top:4px solid #23BFCB;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;display:flex;gap:10px;align-items:center;font:500 .92rem/1.5 'Plex Arabic','Tajawal',Tahoma,sans-serif;max-width:520px;margin:0 auto";
-    bar.innerHTML='<img src="assets/icons/icon-192.png" alt="" style="width:44px;height:44px;border-radius:12px;flex:none"><div style="flex:1">'+html+'</div><button id="pwaX" aria-label="إغلاق" style="background:none;border:none;font-size:1.3rem;color:#6a777a;cursor:pointer;padding:4px 8px">×</button>';
+    bar.innerHTML='<img src="'+ICON+'" alt="" style="width:44px;height:44px;border-radius:12px;flex:none"><div style="flex:1">'+html+'</div><button id="pwaX" aria-label="إغلاق" style="background:none;border:none;font-size:1.3rem;color:#6a777a;cursor:pointer;padding:4px 8px">×</button>';
     document.body.appendChild(bar);
     bar.querySelector("#pwaX").onclick=function(){ try{ localStorage.setItem(DK,String(Date.now())); }catch(e){} bar.remove(); };
     var b=bar.querySelector("#pwaGo"); if(b) b.onclick=function(){ if(!evt) return; evt.prompt(); evt.userChoice.finally(function(){ evt=null; if(bar) bar.remove(); }); };
   }
   window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); evt=e;
-    mk('<b>ثبّت «عبور عن بُعد» على هاتفك</b><br><button id="pwaGo" style="margin-top:6px;background:#0e8791;color:#fff;border:none;border-radius:10px;padding:7px 16px;font:700 .9rem inherit;font-family:inherit;cursor:pointer">ثبّت البرنامج</button>'); });
+    mk('<b>ثبّت «'+APPN+'» على هاتفك</b><br><button id="pwaGo" style="margin-top:6px;background:#0e8791;color:#fff;border:none;border-radius:10px;padding:7px 16px;font:700 .9rem inherit;font-family:inherit;cursor:pointer">ثبّت البرنامج</button>'); });
   window.addEventListener("appinstalled",function(){ if(bar) bar.remove(); });
-  if(ios) window.addEventListener("load",function(){ setTimeout(function(){ mk('<b>ثبّت «عبور عن بُعد» على الآيفون</b><br><span style="font-size:.84rem;color:#4a5659">اضغط زر المشاركة <span style="font-size:1.1rem">⎙</span> في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».</span>'); },1500); });
+  if(ios) window.addEventListener("load",function(){ setTimeout(function(){ mk('<b>ثبّت «'+APPN+'» على الآيفون</b><br><span style="font-size:.84rem;color:#4a5659">اضغط زر المشاركة <span style="font-size:1.1rem">⎙</span> في سفاري ثم اختر «إضافة إلى الشاشة الرئيسية».</span>'); },1500); });
 })();
