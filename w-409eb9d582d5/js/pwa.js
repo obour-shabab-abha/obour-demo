@@ -1,6 +1,9 @@
 /* PWA: service worker + install hint (ثبّت البرنامج). */
 (function(){
   if("serviceWorker" in navigator){
+    var hadCtl=!!navigator.serviceWorker.controller, reloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",function(){ if(hadCtl&&!reloaded){ reloaded=true; location.reload(); } });
+    try{ navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.update(); }); }catch(e){}
     window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").then(function(reg){
       reg.addEventListener("updatefound",function(){ var n=reg.installing; if(n) n.addEventListener("statechange",function(){ if(n.state==="installed"&&navigator.serviceWorker.controller){ n.postMessage("skip"); } }); });
     }).catch(function(){}); });

@@ -1,7 +1,7 @@
-/* عبور SW. 20261209122834 is stamped by deploy.sh on every deploy, so a new build gets a new cache
+/* عبور SW. 20261209124054 is stamped by deploy.sh on every deploy, so a new build gets a new cache
    and old caches are deleted. Pages/JS/CSS are network-first (never stale after a deploy);
    only fonts, logo and icons are cache-first. API (Supabase), video and audio bypass the SW. */
-var V="obour-20261209122834";
+var V="obour-20261209124054";
 var SHELL=["assets/img/logo.png","assets/icons/icon-192.png","assets/icons/icon-512.png","assets/icons/maskable-512.png","assets/icons/apple-touch-icon.png",
   "assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2","assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"];
 self.addEventListener("install",function(e){
@@ -21,7 +21,7 @@ self.addEventListener("fetch",function(e){
     return;
   }
   // everything else same-origin: network-first, cache only as offline fallback
-  e.respondWith(fetch(r).then(function(n){
+  e.respondWith(fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(function(n){
     if(n&&n.ok&&n.type==="basic"){ var c=n.clone(); caches.open(V).then(function(ch){ ch.put(r,c); }); }
     return n;
   }).catch(function(){ return caches.match(r).then(function(h){ return h||(r.mode==="navigate"?caches.match("index.html"):Response.error()); }); }));
