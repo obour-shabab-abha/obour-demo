@@ -365,6 +365,7 @@ function renderHome(){
   }
 
   var stb=el("button","big-btn",ic("gear",18)+" الإعدادات واسم المستفيد"); stb.style.background="#eef5f4"; stb.style.color="var(--teal-dark)"; stb.onclick=function(){ stopAudio(); renderSettings(); }; sc.appendChild(stb);
+  if(window.OPWA && !window.OPWA.standalone){ var ib=el("button","big-btn","ثبّت البرنامج على هاتفك"); ib.style.cssText="background:#0e8791;color:#fff;margin-top:10px"; ib.onclick=function(){ window.OPWA.show(); }; sc.appendChild(ib); }
 
   var al=el("a","admin-link","دخول الأخصائي"); al.href="admin.html"; sc.appendChild(al);
   sc.appendChild(el("div","footer-note",PKG.center+" • "+PKG.branch));
