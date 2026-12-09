@@ -53,6 +53,20 @@
 .dov{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem}.ovb{color:#0f172a;font-weight:700;min-width:30px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ovb.sel{background:var(--c);color:#fff!important;border-color:var(--c)}.ovb.rst{color:#991b1b;margin-inline-start:6px}.dlvl small{opacity:.7}
 .dtr{display:flex;align-items:center;gap:8px;margin-top:8px}.dtrl{font-size:.74rem;color:#64748b}.dtrend{width:150px;height:44px;background:#f8fafc;border-radius:8px}.dwarn{margin-top:8px;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:.8rem;line-height:1.5}.dwarn.gap{background:#fffbeb;color:#92400e}.dcard.alert{box-shadow:0 0 0 2px #fca5a5}.dalert{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fef2f2;color:#991b1b;font-size:.85rem;line-height:1.6}.dalert.gap{background:#fffbeb;color:#92400e}
 .pgsum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pgsum span{flex:1 1 90px;background:#f6faf9;border:1px solid #e2e8e6;border-radius:10px;padding:8px 10px;font-size:.78rem;color:#64748b;text-align:center}.pgsum b{display:block;font-size:1.25rem;color:#0e8791}.pgchart{width:100%;height:auto;background:#f8fafc;border-radius:10px}.pgleg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:#475569;margin:6px 0}.pgleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+@font-face{font-family:"Plex Arabic";src:url("assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Plex Arabic";src:url("assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Plex Arabic";src:url("assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700}
+#mrOverlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;overflow:auto;padding:12px}#mrOverlay .mr-bar{max-width:760px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap}
+#mrSheet,#mrSheet *{font-family:"Plex Arabic",Tahoma,sans-serif}#mrSheet{max-width:760px;margin:0 auto 20px;background:#fff;border-radius:16px;padding:0 0 22px;color:#153c39;direction:rtl;overflow:hidden;line-height:1.7}
+.mr-head{background:linear-gradient(135deg,#0b6b73,#0e8791 70%,#23BFCB);padding:22px 26px 20px;display:flex;gap:16px;align-items:center;color:#fff}.mr-logo{background:#fff;border-radius:18px;padding:8px;width:82px;height:82px;flex:none;display:flex;align-items:center;justify-content:center}.mr-logo img{width:100%;height:auto}.mr-head h2{font-size:1.55rem;margin:0;color:#fff;font-weight:700}.mr-head p{margin:2px 0 0;font-size:.85rem;opacity:.92}
+.mr-gold{height:5px;background:linear-gradient(90deg,#b8860b,#f5c542,#b8860b)}
+.mr-who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 26px 4px}.mr-who .n{font-size:1.2rem;font-weight:700}.mr-who .n small{display:block;font-size:.74rem;font-weight:500;color:#5b7a76}.mr-pill{background:#f5c542;color:#4a3500;border-radius:18px;padding:6px 18px;font-weight:700;font-size:.95rem;text-align:center;line-height:1.5}.mr-pill small{display:block;font-size:.74rem;font-weight:500;color:#6b4e00}.mr-range{padding:0 26px;font-size:.78rem;color:#5b7a76}
+.mr-take{margin:14px 0 6px;padding:16px 18px;background:linear-gradient(135deg,#f2fbfc,#fff8e1);border:1px solid #cfe6e3;border-right:5px solid #b8860b;border-radius:14px}.mr-take .tl{font-size:.74rem;color:#8a6508;font-weight:700}.mr-take .th{font-size:1.3rem;font-weight:700;color:#0b6b73;margin:2px 0 4px}.mr-take p{font-size:.92rem;margin:0 0 6px}.mr-take .bl{margin:3px 0;font-size:.88rem;padding-right:16px;position:relative}.mr-take .bl:before{content:'';position:absolute;right:2px;top:.7em;width:7px;height:7px;border-radius:50%;background:#b8860b}.mx{display:block;margin-top:4px;font-size:.66rem!important;line-height:1.5;color:#7a8f8b!important}.mr-body{padding:0 26px}.mr-sum{margin:12px 0 4px;padding:12px 16px;background:#f2fbfc;border-right:4px solid #b8860b;border-radius:10px;font-size:.92rem}
+.mrt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.mrt div{background:#fff;border:1px solid #d6e9ea;border-top:4px solid #0e8791;border-radius:12px;padding:12px 6px;text-align:center;font-size:.76rem;color:#5b7a76;box-shadow:0 1px 4px rgba(14,135,145,.08)}.mrt div:nth-child(2n){border-top-color:#b8860b}.mrt b{display:block;font-size:1.9rem;line-height:1.3;color:#0b6b73}.mrt small{display:block;font-size:.68rem;margin-top:2px;color:#6b7f7a}.up{color:#15803d!important}.dn{color:#b91c1c!important}
+.mr-h{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:700;color:#0b6b73;margin:20px 0 8px}.mr-h:before{content:"";width:6px;height:20px;border-radius:3px;background:linear-gradient(#f5c542,#b8860b)}
+.mr-card{border:1px solid #d6e9ea;border-radius:14px;padding:10px;background:#fbfefe}#mrSheet table{width:100%;border-collapse:collapse;font-size:.88rem;border:1px solid #d6e9ea;border-radius:10px;overflow:hidden}#mrSheet th{background:#0e8791;color:#fff;padding:8px 6px;font-weight:700}#mrSheet td{padding:8px 6px;text-align:center;border-top:1px solid #e3f0f0}#mrSheet tr:nth-child(even) td{background:#f6fbfb}#mrSheet tr.tot td{background:#fff7dd;font-weight:700;color:#4a3500}
+.mr-note{font-size:.72rem;color:#5b7a76;line-height:1.8;margin-top:14px}.mr-credit{margin:18px 26px 0;padding-top:14px;border-top:2px solid #f5c542;text-align:center;line-height:1.9}.mr-credit b{color:#8a6508;font-size:.95rem}.mr-credit span{display:block;font-size:.76rem;color:#6b7f7a}
+@media(max-width:560px){.mr-range{padding:0 14px}.mrt{grid-template-columns:repeat(2,1fr)}.mr-head{padding:16px}.mr-logo{width:64px;height:64px}.mr-head h2{font-size:1.2rem}.mr-body{padding:0 14px}.mr-who,.mr-credit{padding-left:14px;padding-right:14px;margin-left:14px;margin-right:14px}}
 .navbar{display:flex;gap:8px;margin:0 0 12px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:5}
 .nav-btn{flex:1;margin:0;background:transparent;color:#0e8791;border:0;box-shadow:none;font-weight:700}
 .nav-btn.sel{background:#0e8791;color:#fff}
@@ -155,6 +169,7 @@
         <summary style="cursor:pointer;font-weight:800;font-size:1.05rem;color:#0f172a">تطوّر المستفيد عبر الأسابيع</summary>
         <div id="progBody"><p class="muted">جاري التحميل…</p></div>
         <div class="row" style="margin:10px 0 0"><label class="muted" for="progStation">المحطة:</label><select id="progStation" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3;max-width:100%"><option value="">كل المحطات</option></select></div>
+        <div class="row" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)"><label class="muted" for="mrMonth">التقرير الشهري:</label><select id="mrMonth" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3"></select><button type="button" class="ghost" id="mrBtn">عرض التقرير الشهري</button></div>
       </details>
     </div>
     <div class="card" id="dailyCard">
@@ -690,7 +705,7 @@ async function loadProg(){
     const sel=$("progStation"), stNames=[]; const stOf={};
     bank.forEach(g=>{ const st=g.domains&&g.domains.stations?g.domains.stations:null; if(st){ stOf[g.code]=st.name; if(!stNames.some(x=>x.n===st.name)) stNames.push({n:st.name,s:st.sort}); } });
     if(sel.options.length<=1){ stNames.sort((a,b)=>a.s-b.s).forEach(x=>{ const o=document.createElement("option"); o.value=x.n; o.textContent=x.n; sel.appendChild(o); }); }
-    renderProg(stOf);
+    fillMonths(); renderProg(stOf);
   }catch(e){ $("progBody").innerHTML='<p class="muted">تعذر تحميل البيانات.</p>'; }
 }
 function renderProg(stOf){
@@ -726,6 +741,119 @@ function renderProg(stOf){
 }
 $("progDet").addEventListener("toggle",()=>{ if($("progDet").open) loadProg(); });
 $("progStation").onchange=()=>{ if(progCache) loadProg(); };
+
+/* ---- monthly report (PDF, same html2canvas + jsPDF route as the weekly report) ---- */
+const NF=n=>String(n).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+function achievements(rows,stOf){
+  const byGD={}; rows.forEach(r=>{ const dk=dayKey(r.completed_at); (byGD[r.goal_code+"|"+dk]=byGD[r.goal_code+"|"+dk]||[]).push(r); });
+  const best={}; // goal-week -> earliest achieving day
+  Object.keys(byGD).forEach(k=>{ const i=k.indexOf("|"), code=k.slice(0,i), dk=k.slice(i+1);
+    if(scoreGoal(byGD[k],dayTotal(dk)).lv>=3){ const wk=code+"|"+weekStart(dk).toISOString().slice(0,10); if(!best[wk]||dk<best[wk].day) best[wk]={code:code,day:dk,station:stOf[code]||"أخرى"}; } });
+  return Object.keys(best).map(k=>best[k]);
+}
+function streakOf(days){
+  const wd=dk=>{ const p=dk.split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); };
+  const nextTr=dk=>{ const p=dk.split("-"); let t=Date.UTC(+p[0],+p[1]-1,+p[2]); do{ t+=86400000; }while([5,6].indexOf(new Date(t).getUTCDay())>=0); return new Date(t).toISOString().slice(0,10); };
+  let best=0,cur=0,prev=null; days.slice().sort().filter(d=>[5,6].indexOf(wd(d))<0).forEach(d=>{ cur=(prev&&nextTr(prev)===d)?cur+1:1; prev=d; if(cur>best) best=cur; }); return best;
+}
+function monthName(m){ const p=m.split("-"); return NF(new Date(Date.UTC(+p[0],+p[1]-1,15)).toLocaleDateString("ar-u-ca-gregory",{timeZone:"UTC",month:"long",year:"numeric"})); }
+const HJ="ar-SA-u-ca-islamic-umalqura";
+function hDate(d,o){ return d.toLocaleDateString(HJ,Object.assign({timeZone:"UTC"},o)); }
+function monthH(m){ const p=m.split("-"), a=new Date(Date.UTC(+p[0],+p[1]-1,1)), z=new Date(Date.UTC(+p[0],+p[1],0));
+  const A=hDate(a,{month:"long",year:"numeric"}).replace(" هـ",""), Z=hDate(z,{month:"long",year:"numeric"}).replace(" هـ","");
+  if(A===Z) return A+" هـ"; const ya=A.split(" ").pop(), yz=Z.split(" ").pop(), na=A.split(" ").slice(0,-1).join(" ");
+  return (ya===yz?na:A)+" – "+Z+" هـ"; }
+function monthRange(m){ const p=m.split("-"), a=new Date(Date.UTC(+p[0],+p[1]-1,1)), z=new Date(Date.UTC(+p[0],+p[1],0)); const g=d=>NF(d.toLocaleDateString("ar-u-ca-gregory",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"}))+" م", h=d=>hDate(d,{day:"numeric",month:"long",year:"numeric"});
+  return "الفترة: من "+g(a)+" ("+h(a)+") إلى "+g(z)+" ("+h(z)+")"; }
+function cnt(n,one,two,few,many){ return n===1?one:n===2?two:(n>=3&&n<=10)?NF(n)+" "+few:NF(n)+" "+many; }
+function prevMonth(m){ const p=m.split("-"); const d=new Date(Date.UTC(+p[0],+p[1]-2,1)); return d.toISOString().slice(0,7); }
+function monthStats(rows,ach,m,stOf){
+  const days={}; rows.forEach(r=>{ const dk=dayKey(r.completed_at); if(dk.slice(0,7)===m) days[dk]=1; });
+  const a=ach.filter(x=>x.day.slice(0,7)===m);
+  const wk={}; a.forEach(x=>{ const w=weekStart(x.day).toISOString().slice(0,10); wk[w]=(wk[w]||0)+1; });
+  const first=new Date(m+"-01T00:00:00Z"), last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0));
+  const weeks=[]; for(let t=weekStart(m+"-01").getTime(); t<=last.getTime(); t+=7*86400000) weeks.push(new Date(t).toISOString().slice(0,10));
+  const st={}; a.forEach(x=>{ st[x.station]=(st[x.station]||0)+1; });
+  const prac={}, seenG={}; rows.forEach(r=>{ const dk=dayKey(r.completed_at); if(dk.slice(0,7)!==m) return; const st=(stOf&&stOf[r.goal_code])||"أخرى", k=st+"|"+r.goal_code; if(!seenG[k]){ seenG[k]=1; prac[st]=(prac[st]||0)+1; } });
+  return {a:a,total:a.length,weeks:weeks,vals:weeks.map(w=>wk[w]||0),avg:a.length/weeks.length,streak:streakOf(Object.keys(days)),days:Object.keys(days).length,st:st,prac:prac,wkv:wk};
+}
+function monthChart(cur,prv){
+  const VW=640,VH=268,L=34,R=14,T=24,B=62, n=cur.weeks.length, max=Math.max(4,...cur.vals,...prv.vals);
+  const X=i=>n===1?(L+VW-R)/2:VW-R-18-i*((VW-L-R-36)/(n-1)), Y=v=>T+(VH-T-B)*(1-v/max);
+  let g="",d1="",d2="",dots="",lab="";
+  [0,0.5,1].forEach(q=>{ const y=T+(VH-T-B)*(1-q); g+='<line x1="'+L+'" x2="'+(VW-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="'+(L-6)+'" y="'+(y+4)+'" font-size="13" fill="#94a3b8" text-anchor="end">'+NF(Math.round(q*max))+'</text>'; });
+  cur.vals.forEach((v,i)=>{ const x=X(i); d1+=(i?"L":"M")+x.toFixed(1)+" "+Y(v).toFixed(1)+" ";
+    dots+='<circle cx="'+x.toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="5" fill="#0f766e"/><text x="'+x.toFixed(1)+'" y="'+(Y(v)-10).toFixed(1)+'" font-size="14" font-weight="700" fill="#334155" text-anchor="middle">'+NF(v)+'</text>';
+    const wdte=new Date(cur.weeks[i]+"T00:00:00Z"), dt=NF(wdte.toLocaleDateString("ar-u-ca-gregory",{timeZone:"UTC",day:"numeric",month:"short"})), dh=hDate(wdte,{day:"numeric",month:"short"});
+    lab+='<text x="'+x.toFixed(1)+'" y="'+(VH-B+18)+'" font-size="12" fill="#64748b" text-anchor="middle">'+NF(i+1)+'</text><text x="'+x.toFixed(1)+'" y="'+(VH-B+34)+'" font-size="10.5" fill="#94a3b8" text-anchor="middle">'+dt+'</text><text x="'+x.toFixed(1)+'" y="'+(VH-B+48)+'" font-size="10" fill="#b8860b" text-anchor="middle">'+dh+'</text>'; });
+  prv.vals.slice(0,n).forEach((v,i)=>{ const x=X(i); d2+=(i?"L":"M")+x.toFixed(1)+" "+Y(v).toFixed(1)+" "; });
+  return '<svg dir="ltr" viewBox="0 0 '+VW+' '+VH+'" style="width:100%;height:auto;background:#f8fafc;border-radius:10px">'+g+(prv.total?'<path d="'+d2+'" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>':'')+'<path d="'+d1+'" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>'+dots+lab+'</svg>';
+}
+function delta(a,b,unit){ if(!b&&!a) return '<small>لا نشاط في الشهرين</small>'; if(!b) return '<small>لا بيانات للشهر السابق</small>'; const d=Math.round((a-b)*10)/10; if(d===0) return '<small>مثل الشهر السابق</small>'; return '<small class="'+(d>0?'up':'dn')+'">'+(d>0?'▲ زيادة ':'▼ انخفاض ')+NF(Math.abs(d).toString().replace(".","٫"))+' عن الشهر السابق</small>'; }
+function buildMonthly(m){
+  const stOf={}; bank.forEach(g=>{ const st=g.domains&&g.domains.stations; if(st) stOf[g.code]=st.name; });
+  const ach=achievements(progCache||[],stOf), pm=prevMonth(m), c=monthStats(progCache||[],ach,m,stOf), p=monthStats(progCache||[],ach,pm,stOf);
+  const allSt=Object.keys(Object.assign({},c.st,p.st,c.prac)).sort((x,y)=>(c.st[y]||0)-(c.st[x]||0)||(c.prac[y]||0)-(c.prac[x]||0));
+  const avg=Math.round(c.avg*10)/10, pavg=Math.round(p.avg*10)/10;
+  const stat=n=>{ const pr=c.prac[n]||0, ac=c.st[n]||0; if(!pr) return '<span style="color:#94a3b8">لم يتدرب</span>'; const r=ac/pr; return r>=0.75?'<span class="up"><b>ممتاز</b></span>':r>=0.4?'<span style="color:#b8860b"><b>جيد</b></span>':'<span class="dn"><b>يحتاج تركيزًا</b></span>'; };
+  const rows=allSt.map(n=>'<tr><td style="text-align:right">'+esc(n)+'</td><td>'+NF(c.prac[n]||0)+'</td><td>'+NF(c.st[n]||0)+'</td><td>'+NF(p.st[n]||0)+'</td><td>'+stat(n)+'</td></tr>').join("")||'<tr><td colspan="5">لا نشاط مسجل في هذا الشهر</td></tr>';
+  const tot='<tr class="tot"><td style="text-align:right">الإجمالي</td><td>'+NF(Object.values(c.prac).reduce((x,y)=>x+y,0))+'</td><td>'+NF(c.total)+'</td><td>'+NF(p.total)+'</td><td></td></tr>';
+  // focus station: practiced, lowest achieved ratio (<0.75); tie -> more goals practiced
+  const cand=allSt.filter(n=>(c.prac[n]||0)>0&&(c.st[n]||0)/(c.prac[n])<0.75).sort((x,y)=>((c.st[x]||0)/c.prac[x])-((c.st[y]||0)/c.prac[y])||c.prac[y]-c.prac[x]);
+  const focus=cand[0], star=allSt.filter(n=>(c.st[n]||0)>0).sort((x,y)=>(c.st[y]/c.prac[y])-(c.st[x]/c.prac[x])||c.st[y]-c.st[x])[0];
+  let head,body;
+  if(!c.days){ head="لا يوجد تدريب مسجل في هذا الشهر"; body="لم يُسجَّل أي نشاط. ننصح بالبدء بتدريب قصير منتظم، فالاستمرار أهم من المدة."; }
+  else if(!p.days){ head="هذا أول شهر نقيس فيه تقدم الطفل"; body="سنعتمد هذه الأرقام نقطة بداية، ونقارن بها في الشهر القادم لنعرف هل يتحسن."; }
+  else if(c.total>p.total){ head="الطفل يتحسّن"; body="أنجز هذا الشهر أهدافًا أكثر من الشهر الماضي ("+NF(c.total)+" مقابل "+NF(p.total)+"). نشجعه ونواصل بنفس الانتظام."; }
+  else if(c.total===p.total){ head="مستوى الطفل مستقر"; body="أنجز هذا الشهر عددًا مثل الشهر الماضي. زيادة التدريب المنتظم تساعده على التقدم أكثر."; }
+  else { head="إنجازات هذا الشهر أقل من الشهر الماضي"; body="هذا يحدث أحيانًا، وغالبًا بسبب قلة أيام التدريب أو صعوبة الأهداف الجديدة. ننصح بالتدريب المنتظم وبأن يتواصل ولي الأمر مع الأخصائي."; }
+  let extra=''; if(star&&c.total) extra+='<div class="bl">أقوى محطة هذا الشهر: <b>'+esc(star)+'</b>.</div>';
+  if(focus) extra+='<div class="bl">أكثر محطة تحتاج تركيزًا: <b>'+esc(focus)+'</b>. ننصح بتخصيص وقت أكبر لأهدافها.</div>'; else if(c.days) extra+='<div class="bl">لا توجد محطة تحتاج تركيزًا خاصًا هذا الشهر.</div>';
+  extra+='<div class="bl">التدريب في <b>'+cnt(c.days,'يوم','يومين','أيام','يومًا')+'</b> هذا الشهر. المطلوب أيام تدريب كثيرة ومنتظمة.</div>';
+  const ex=(t,u)=>'<small class="mx">'+t+'</small>';
+  return '<div class="mr-head"><div class="mr-logo"><img src="assets/img/logo.png" alt=""></div><div><h2>التقرير الشهري للمستفيد</h2><p>عبور للرعاية والتأهيل · فرع شباب شمال أبها</p></div></div><div class="mr-gold"></div>'+
+   '<div class="mr-who"><div class="n"><small>المستفيد</small>'+esc(benName(curBen))+'</div><div class="mr-pill">'+monthName(m)+' م<small>'+monthH(m)+'</small></div></div><div class="mr-range">'+monthRange(m)+'</div>'+
+   '<div class="mr-body"><div class="mr-take"><div class="tl">الخلاصة</div><div class="th">'+head+'</div><p>'+body+'</p>'+extra+'</div>'+
+   '<div class="mr-h">الأرقام ومعناها</div>'+
+   '<div class="mrt"><div>أهداف تحقّقت<b>'+NF(c.total)+'</b>'+delta(c.total,p.total)+ex('عدد الأهداف التي أتقنها الطفل هذا الشهر')+'</div><div>المتوسط كل أسبوع<b>'+NF(avg.toString().replace(".","٫"))+'</b>'+delta(avg,pavg)+ex('كم هدفًا يحققه تقريبًا في الأسبوع')+'</div><div>أيام تدريب متتالية<b>'+NF(c.streak)+'</b>'+delta(c.streak,p.streak)+ex('أطول فترة تدرّب فيها دون انقطاع (الجمعة والسبت لا تُحسب)')+'</div><div>أيام تدرّب فيها<b>'+NF(c.days)+'</b>'+delta(c.days,p.days)+ex('عدد الأيام التي فتح فيها التدريب هذا الشهر')+'</div></div>'+
+   '<div class="mr-h">تطوّر الأسابيع</div><div class="mr-card">'+monthChart(c,p)+
+   '<div style="font-size:.76rem;color:#475569;margin:6px 6px 0"><span style="color:#0f766e">━━</span> '+monthName(m)+' م ('+monthH(m)+')'+(p.total?' &nbsp;&nbsp; <span style="color:#94a3b8">╌╌</span> '+monthName(pm)+' م':'')+' &nbsp; كل نقطة هي عدد الأهداف التي تحققت في ذلك الأسبوع. الخط الصاعد يعني تقدمًا. تحت كل أسبوع تاريخ بدايته ميلادي ثم هجري (بالذهبي).</div></div>'+
+   '<div class="mr-h">كل محطة على حدة</div><table><tr><th>المحطة</th><th>أهداف تدرّب عليها</th><th>تحقّقت</th><th>الشهر السابق</th><th>الحالة</th></tr>'+rows+(allSt.length?tot:'')+'</table>'+
+   '<p class="mr-note">متى يُعدّ الهدف متحققًا؟ حين ينجز الطفل نصف أنشطة الهدف على الأقل في اليوم، ومعظمها بدون خطأ من المحاولة الأولى. يُحسب الهدف مرة واحدة في الأسبوع. الأرقام تأتي من نتائج الأنشطة المسجلة في التطبيق، وتفسيرها النهائي مع الأخصائي.</p></div>'+
+   '<div class="mr-credit"><span style="margin-bottom:4px">تاريخ التقرير: '+NF(new Date().toLocaleDateString("ar-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"}))+' م · '+hDate(new Date(),{day:"numeric",month:"long",year:"numeric"})+'</span><b>فكرة وتطوير عبدالرحمن محمود</b><span>أخصائي تربية خاصة</span></div>';
+}
+async function openMonthly(){
+  if(!curBen) return;
+  if(progBenId!==curBen.id||!progCache){ progCache=await api("progress?beneficiary_id=eq."+curBen.id+"&select=goal_code,activity_id,first_try,completed_at&order=completed_at.asc&limit=10000"); progBenId=curBen.id; }
+  const m=$("mrMonth").value; if(!m) return;
+  let o=$("mrOverlay"); if(o) o.remove();
+  o=document.createElement("div"); o.id="mrOverlay";
+  o.innerHTML='<div class="mr-bar"><button type="button" id="mrDl">تحميل التقرير PDF</button><button type="button" class="ghost" id="mrClose" style="background:#fff">إغلاق</button></div><div id="mrSheet">'+buildMonthly(m)+'</div>';
+  document.body.appendChild(o);
+  $("mrClose").onclick=()=>o.remove();
+  $("mrDl").onclick=()=>monthlyPdf(m,$("mrDl"));
+}
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+async function monthlyPdf(m,btn){
+  const old=btn.textContent; btn.disabled=true; btn.textContent="جاري إنشاء الملف...";
+  try{
+    if(!window.html2canvas) await loadScript("vendor/html2canvas.min.js");
+    if(!window.jspdf) await loadScript("vendor/jspdf.umd.min.js");
+    const canvas=await html2canvas($("mrSheet"),{scale:2,backgroundColor:"#ffffff",useCORS:true});
+    const wmm=210, hmm=Math.max(297,20+canvas.height*(wmm-20)/canvas.width);
+    const pdf=new jspdf.jsPDF({orientation:"p",unit:"mm",format:[wmm,hmm]});
+    pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",10,10,wmm-20,hmm-20);
+    window.__lastPdf=pdf.output("blob");
+    pdf.save("monthly-report-"+m+".pdf");
+  }catch(e){ toast("تعذر إنشاء PDF على هذا الجهاز"); }
+  btn.disabled=false; btn.textContent=old;
+}
+function fillMonths(){
+  const sel=$("mrMonth"), ms={}; (progCache||[]).forEach(r=>{ ms[dayKey(r.completed_at).slice(0,7)]=1; });
+  ms[dayKey(Date.now()).slice(0,7)]=1;
+  sel.innerHTML=Object.keys(ms).sort().reverse().map(m=>'<option value="'+m+'">'+monthName(m)+'</option>').join("");
+}
+$("mrBtn").onclick=()=>{ openMonthly().catch(()=>toast("تعذر تحميل البيانات")); };
 
 async function exportLog(){
   if(!curBen) return;
