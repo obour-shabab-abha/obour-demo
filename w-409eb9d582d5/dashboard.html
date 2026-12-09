@@ -138,13 +138,41 @@
 const SUPA = "https://fxspmllbukzfzdpsmdwt.supabase.co";
 const PK = "sb_publishable_GNzU0XiNqiKMpE4_3xor8g_H3PQzXTH";
 const $ = id => document.getElementById(id);
-let token = sessionStorage.getItem("obour_sp_token") || "";
+/* persistent session: localStorage {a:access,r:refresh}; only the خروج button clears it */
+const SK="obour_sp_session";
+let sess=null; try{ sess=JSON.parse(localStorage.getItem(SK)||"null"); }catch(e){}
+let token = sess&&sess.a || sessionStorage.getItem("obour_sp_token") || "";
+function saveSess(j){ token=j.access_token; sess={a:j.access_token,r:j.refresh_token||(sess&&sess.r)||""}; try{ localStorage.setItem(SK,JSON.stringify(sess)); }catch(e){} }
+function jwtExp(t){ try{ return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp||0; }catch(e){ return 0; } }
+let _rf=null;
+function refreshSess(){
+  if(_rf) return _rf;
+  _rf=(async()=>{
+    if(!sess||!sess.r){ const e=new Error("auth"); e.auth=true; throw e; }
+    const r=await fetch(SUPA+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":PK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sess.r})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===400||r.status===401||r.status===403){ const e=new Error("auth"); e.auth=true; throw e; }
+    if(!r.ok||!j.access_token) throw new Error("net");
+    saveSess(j);
+  })().finally(()=>{ _rf=null; });
+  return _rf;
+}
+async function freshToken(){ if(token && sess && sess.r && jwtExp(token) < Date.now()/1000+90) await refreshSess(); }
+function endSession(){ try{ localStorage.removeItem(SK); }catch(e){} sessionStorage.removeItem("obour_sp_token"); token=""; sess=null; }
+function doLogout(){
+  const t=token; endSession();
+  try{ fetch(SUPA+"/auth/v1/logout",{method:"POST",headers:{"apikey":PK,"Authorization":"Bearer "+t},keepalive:true}).catch(()=>{}); }catch(e){}
+  location.reload();
+}
 let bens = [], bank = [], curBen = null, picks = new Set();
 
 function toast(t){ const d=$("toast"); d.querySelector("span").textContent=t; d.classList.remove("hidden"); setTimeout(()=>d.classList.add("hidden"),2200); }
 function hdrs(){ return { "apikey": PK, "Authorization": "Bearer " + token, "Content-Type": "application/json" }; }
 async function api(path, opts){
-  const r = await fetch(SUPA + "/rest/v1/" + path, Object.assign({ headers: hdrs() }, opts||{}));
+  await freshToken();
+  let r = await fetch(SUPA + "/rest/v1/" + path, Object.assign({ headers: hdrs() }, opts||{}));
+  if(r.status===401 && sess && sess.r){ await refreshSess(); r = await fetch(SUPA + "/rest/v1/" + path, Object.assign({ headers: hdrs() }, opts||{})); }
+  if(r.status===401){ const e=new Error("auth"); e.auth=true; throw e; }
   if(r.status === 204) return null;
   const j = await r.json().catch(()=>null);
   if(!r.ok) throw (j && (j.message||j.hint)) || ("خطأ " + r.status);
@@ -166,7 +194,7 @@ async function signup(){
     const j=await r.json();
     if(!r.ok) throw j.msg||j.error_description||"تعذر إنشاء الحساب";
     if(!j.access_token){ $("loginErr").textContent="تم إنشاء الحساب. سجّل الدخول بعد موافقة المشرف."; setMode(false); return; }
-    token=j.access_token; sessionStorage.setItem("obour_sp_token",token); boot();
+    saveSess(j); boot();
   }catch(e){ $("loginErr").textContent=String(e); }
 }
 async function login(){
@@ -179,8 +207,7 @@ async function login(){
     });
     const j = await r.json();
     if(!r.ok) throw j.error_description || j.msg || "بيانات الدخول غير صحيحة";
-    token = j.access_token;
-    sessionStorage.setItem("obour_sp_token", token);
+    saveSess(j);
     boot();
   }catch(e){ $("loginErr").textContent = String(e); }
 }
@@ -495,9 +522,9 @@ async function spDel(uid,nm){
 $("mvBtn").onclick=async()=>{ try{ await rpc("admin_reassign",{ben:$("mvBen").value,to_uid:$("mvTo").value}); toast("تم النقل"); loadAdmin(); }catch(e){ toast(String(e)); } };
 $("nbBtn").onclick=()=>addBen().catch(e=>toast(String(e)));
 $("modeLink").onclick=e=>{ e.preventDefault(); setMode(!regMode); };
-$("pendOut").onclick=()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
+$("pendOut").onclick=doLogout;
 $("loginBtn").onclick = login;
-$("logoutBtn").onclick = ()=>{ sessionStorage.removeItem("obour_sp_token"); location.reload(); };
+$("logoutBtn").onclick = doLogout;
 $("saveWeekBtn").onclick = saveWeek;
 function bankBy(c){ return bank.find(g=>g.code===c); }
 $("pptxBtn").onclick = async ()=>{
@@ -539,7 +566,10 @@ $("copyDailyBtn").onclick = ()=>{ copyText($("dailyBody").dataset.text||"").then
 $("exportBtn").onclick = exportLog;
 $("deleteBtn").onclick = deleteLog;
 
-if(token){ boot().catch(()=>{ sessionStorage.removeItem("obour_sp_token"); token=""; $("app").classList.add("hidden"); $("loginCard").classList.remove("hidden"); }); }
+if(token){ boot().catch(e=>{
+  if(e && e.auth){ endSession(); $("app").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); $("loginCard").classList.remove("hidden"); }
+  else { toast("تعذر الاتصال، أعد تحميل الصفحة (الجلسة محفوظة)"); }
+}); }
 else $("loginCard").classList.remove("hidden");
 </script>
 </body>
