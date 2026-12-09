@@ -408,7 +408,7 @@ async function boot(){
   try{ nfInit(); }catch(e){}
   if(me[0].role==="admin"){ $("navBar").classList.remove("hidden"); loadAdmin().catch(e=>toast(String(e))); }
   bens = await api("beneficiaries?active=eq.true&specialist_id=eq."+UID+"&select=id,first_name,father_name,token,guardian_codes(code)&order=created_at.asc");
-  bank = await api("bank_goals?select=code,title,needs_text_review,media,parent_guide,domains(title,sort,stations(name,sort))&order=code.asc");
+  bank = await api("bank_goals?select=code,title,ready,needs_text_review,media,parent_guide,domains(title,sort,stations(name,sort))&order=code.asc");
   renderBens();
   renderBank();
   if(bens[0]) selectBen(bens[0].id);
@@ -484,7 +484,8 @@ function renderBank(){
         const cb = document.createElement("input"); cb.type="checkbox"; cb.dataset.code=g.code;
         cb.onchange = ()=>{ benSeq++; cb.checked ? picks.add(g.code) : picks.delete(g.code); updCount(); };
         const sp = document.createElement("span");
-        sp.innerHTML = esc(g.title) + (g.needs_text_review ? ' <span class="flag">(مراجعة نص)</span>' : '');
+        sp.innerHTML = esc(g.title) + (g.needs_text_review ? ' <span class="flag">(مراجعة نص)</span>' : '') + (g.ready===false ? ' <span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:12px">قيد الإعداد</span>' : '');
+        if(g.ready===false){ cb.disabled=true; lab.style.opacity=".6"; lab.title="هذا الهدف قيد الإعداد ولا يمكن اختياره بعد"; }
         lab.appendChild(cb); lab.appendChild(sp);
         dd.appendChild(lab);
       });
@@ -515,6 +516,7 @@ function filterBank(){
 }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="bankSearch") filterBank(); });
 function renderBankChecks(){
+  const notReady=new Set(bank.filter(g=>g.ready===false).map(g=>g.code)); [...picks].forEach(c=>{ if(notReady.has(c)) picks.delete(c); });
   document.querySelectorAll("#bankTree input[type=checkbox]").forEach(cb=>{ cb.checked = picks.has(cb.dataset.code); });
   updCount();
 }
