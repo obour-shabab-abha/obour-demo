@@ -17,47 +17,57 @@ var ObourPptx = (function(){
   var DOTRUN = /<a:r><a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr><a:t>[.…\s]+<\/a:t><\/a:r>/g;
 
   var BLACK = '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>';
-  // Rewrite a dotted run's rPr for filled text: solid black, label size (drop the
-  // smaller dots size), Arabic lang. Template dots are accent5/lumMod 75% = faded gray.
-  function inkRpr(run){
-    return run
+  var SPACERUN = '<a:r><a:rPr lang="ar-SA" sz="1400" dirty="0"><a:latin typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/><a:cs typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/></a:rPr><a:t> </a:t></a:r>';
+  // Rewrite a dotted run's rPr for filled text: solid black, template body size
+  // (14pt, the shape default), Arabic lang. Dots are accent5/lumMod 75% = faded gray.
+  // keepBold: field values match their bold labels; tatbiq body is regular weight.
+  function inkRpr(run, keepBold){
+    var r = run
       .replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/, BLACK)
       .replace(/ sz="\d+"/, "")
       .replace(/lang="[^"]*"/, 'lang="ar-SA"');
+    r = r.replace(/<a:rPr /, '<a:rPr sz="1400" ');
+    if(!keepBold) r = r.replace(/ b="1"/, "");
+    return r;
   }
 
   function fillSlide(xml, g){
-    var fields = [g.khidma, g.majal, g.hadaf];
+    var fields = [["الخدمة", g.khidma], ["المجال", g.majal], ["الهدف", g.hadaf]];
     var fi = 0;
+    var valueRuns = [];
     var tatbiqRpr = null;
-    // Walk dotted runs in document order: 1=الخدمة 2=المجال 3=الهدف, then the طريقة التطبيق line(s)
+    // Walk dotted runs in document order: 1=الخدمة 2=المجال 3=الهدف, then the طريقة التطبيق dots
     xml = xml.replace(DOTRUN, function(run){
       if(fi < 3){
-        var val = esc(fields[fi++] || "");
-        return inkRpr(run).replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1" + val + "$2");
+        var val = esc(fields[fi++][1] || "");
+        // build the value run now; it is re-inserted after its label below
+        valueRuns.push(inkRpr(run, true).replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1" + val + "$2"));
+        return "";
       }
       // first طريقة التطبيق dotted run: mark with a sentinel, keep its run style; drop the rest
       if(!tatbiqRpr){
-        tatbiqRpr = (inkRpr(run).match(/<a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr>/) || [""])[0];
+        tatbiqRpr = (inkRpr(run, false).match(/<a:rPr(?:(?!<\/a:rPr>).)*?<\/a:rPr>/) || [""])[0];
         return run.replace(/(<a:t>)[.…\s]+(<\/a:t>)/, "$1\u0001$2");
       }
       return "";
     });
-    // Rebuild طريقة التطبيق lines: one right-aligned paragraph per line, cloned run style
+    // Field rows: RTL paragraphs, label first in reading order, then space + value
+    // ("الخدمة: التأهيلية"). With rtl=1 the first run renders rightmost, so the
+    // colon stays attached between label and value in every renderer.
+    fields.forEach(function(f, i){
+      var re = new RegExp('(<a:p><a:pPr algn="r"/>(?:(?!</a:p>)[\\s\\S])*?<a:r><a:rPr(?:(?!</a:rPr>)[\\s\\S])*?</a:rPr><a:t>' + f[0] + ':</a:t></a:r>)');
+      xml = xml.replace(re, function(para){
+        para = para.replace('<a:pPr algn="r"/>', '<a:pPr algn="r" rtl="1"/>');
+        return para + SPACERUN + (valueRuns[i] || "");
+      });
+    });
+    // طريقة التطبيق: one justified RTL paragraph under its label line
     if(tatbiqRpr){
       var lines = (g.tatbiq || []).filter(function(l){ return String(l).trim() !== ""; });
-      if(!lines.length) lines = [""];
-      var paras = lines.map(function(l){
-        return '<a:p><a:pPr algn="r"/><a:r>' + tatbiqRpr + '<a:t>' + esc(l) + '</a:t></a:r></a:p>';
-      }).join("");
-      // Replace the whole paragraph holding the sentinel
-      xml = xml.replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*?\u0001(?:(?!<\/a:p>)[\s\S])*?<\/a:p>/, paras);
+      var body = esc(lines.join(" "));
+      var para = '<a:p><a:pPr algn="just" rtl="1"/><a:r>' + tatbiqRpr + '<a:t>' + body + '</a:t></a:r></a:p>';
+      xml = xml.replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*?\u0001(?:(?!<\/a:p>)[\s\S])*?<\/a:p>/, para);
     }
-    // gap between value and label: a mid-paragraph space run (trailing spaces get trimmed)
-    var SPACERUN = '<a:r><a:rPr lang="ar-SA" dirty="0"><a:latin typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/><a:cs typeface="Sakkal Majalla" panose="02000000000000000000" pitchFamily="2" charset="-78"/></a:rPr><a:t> </a:t></a:r>';
-    ["الخدمة","المجال","الهدف"].forEach(function(L){
-      xml = xml.replace(new RegExp('(<a:r><a:rPr(?:(?!</a:rPr>)[\\s\\S])*?</a:rPr><a:t>' + L + ':</a:t></a:r>)'), SPACERUN + "$1");
-    });
     return xml;
   }
 
