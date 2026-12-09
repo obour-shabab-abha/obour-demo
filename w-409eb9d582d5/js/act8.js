@@ -104,8 +104,8 @@ B["g-sort"]=function(a,st,card,ok,bad){
   function show(){ cur.innerHTML=""; cur.appendChild(node(q8[n].it,!!a.lab,true)); cur.appendChild(H.el("div","g8cnt",(n+1)+" / "+q8.length)); }
   var bw=H.el("div","bins");
   (a.groups||[a.la,a.lb]).forEach(function(lbl,gi){
-    var b=H.el("button","bin g8bin"); var LK=LABELIMG[lbl]; if(LK){ var neg=LK.slice(-1)==="!"; if(neg) LK=LK.slice(0,-1); var pi=document.createElement("img"); pi.src="assets/c/bins/"+LK+".jpg"; pi.alt=lbl; pi.className="g8pic"; pi.draggable=false; if(neg){ var wp=H.el("span","g8negw"); wp.appendChild(pi); b.appendChild(wp); } else b.appendChild(pi); }
-    b.appendChild(H.el("h4","g8lbl",lbl||("المجموعة "+(gi+1))));
+    var b=H.el("button","bin g8bin"); var LK=LABELIMG[lbl]; if(LK){ var neg=LK.slice(-1)==="!"; if(neg) LK=LK.slice(0,-1); var pi=document.createElement("img"); pi.src="assets/c/bins/"+LK+".jpg"; pi.alt=lbl; pi.className="g8pic"; pi.draggable=false; pi.addEventListener("click",function(e){ e.stopPropagation(); sayTxt(lbl,"b-"); }); if(neg){ var wp=H.el("span","g8negw"); wp.appendChild(pi); b.appendChild(wp); } else b.appendChild(pi); }
+    var h4=H.el("h4","g8lbl",lbl||("المجموعة "+(gi+1))); h4.addEventListener("click",function(e){ e.stopPropagation(); sayTxt(lbl,"b-"); }); b.appendChild(h4);
     var placed=H.el("div","placed"); b.appendChild(placed);
     b.onclick=function(){
       if(n>=q8.length) return;
