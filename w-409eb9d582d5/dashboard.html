@@ -373,7 +373,7 @@ function scoreGoal(rows,total){
 }
 async function setOverride(code, lvl){
   try{
-    const today = new Date(); today.setHours(0,0,0,0);
+    const today = appDayStart();
     await api("assessments?beneficiary_id=eq."+curBen.id+"&goal_code=eq."+encodeURIComponent(code)+"&source=eq.specialist&created_at=gte."+today.toISOString(), { method:"DELETE" });
     if(lvl>=0) await api("assessments", { method:"POST", headers:Object.assign(hdrs(),{Prefer:"return=minimal"}), body: JSON.stringify({ beneficiary_id: curBen.id, goal_code: code, level: lvl, source:"specialist" }) });
     toast(lvl>=0?"تم تعديل التقييم":"أُلغي التعديل");
@@ -381,7 +381,9 @@ async function setOverride(code, lvl){
   renderDaily();
 }
 const TREND_DAYS=14;
-function dayKey(d){ d=new Date(d); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+/* app day = 08:00 to 08:00 Riyadh (matches the child app's daily reset); history is never deleted */
+function dayKey(d){ return new Date(new Date(d).getTime()-5*3600*1000).toISOString().slice(0,10); }
+function appDayStart(){ const k=dayKey(Date.now()).split("-"); return new Date(Date.UTC(+k[0],+k[1]-1,+k[2],5,0,0)); }
 function trendSvg(pts,thu){
   const W=150,H=44,px=8,n=pts.length,step=(W-2*px)/(n-1||1),y=v=>H-6-v*((H-12)/4);
   let d="",dots="",last=null;
@@ -391,14 +393,14 @@ function trendSvg(pts,thu){
 }
 async function renderDaily(){
   if(!curBen) return;
-  const today = new Date(); today.setHours(0,0,0,0);
-  const from = new Date(today); from.setDate(from.getDate()-(TREND_DAYS-1));
+  const today = appDayStart();
+  const from = new Date(today.getTime()-(TREND_DAYS-1)*86400000);
   const fromIso = from.toISOString(), scaleFrom = fromIso>SCALE_START?fromIso:SCALE_START;
   const prog = await api("progress?beneficiary_id=eq."+curBen.id+"&completed_at=gte."+fromIso+"&select=goal_code,activity_id,first_try,wrong,completed_at&order=completed_at.asc&limit=5000");
   const asg = await api("assignments?beneficiary_id=eq."+curBen.id+"&active=eq.true&select=goal_code,sort,created_at&order=sort.asc");
   const asmtAll = await api("assessments?beneficiary_id=eq."+curBen.id+"&created_at=gte."+scaleFrom+"&select=goal_code,level,created_at,source&order=created_at.desc&limit=2000");
   const titles = {}; bank.forEach(g=>titles[g.code]=g.title);
-  const days=[]; for(let i=TREND_DAYS-1;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); days.push(dayKey(d)); }
+  const days=[]; for(let i=TREND_DAYS-1;i>=0;i--){ days.push(dayKey(new Date(today.getTime()-i*86400000))); }
   const tk = days[days.length-1];
   const byGD = {}; prog.forEach(p=>{ const k=p.goal_code+"|"+dayKey(p.completed_at); (byGD[k]=byGD[k]||[]).push(p); });
   const ovrD = {}, gD = {};
@@ -406,7 +408,7 @@ async function renderDaily(){
   const asgFrom = {}; (asg||[]).forEach(x=>{ const k=dayKey(x.created_at); if(!(x.goal_code in asgFrom)||k<asgFrom[x.goal_code]) asgFrom[x.goal_code]=k; });
   const codes = []; (asg||[]).forEach(x=>{ if(codes.indexOf(x.goal_code)<0) codes.push(x.goal_code); });
   prog.forEach(p=>{ if(dayKey(p.completed_at)===tk && codes.indexOf(p.goal_code)<0) codes.push(p.goal_code); });
-  const todayStr = today.toLocaleDateString("ar-SA");
+  const todayStr = new Date(today.getTime()+3*3600*1000).toLocaleDateString("ar-SA",{timeZone:"UTC"});
   let html = '<div class="dscale"><b>مقياس التقييم (٠–٤)</b>'+LV.map((t,i)=>'<span style="--c:'+LVC[i]+'"><i>'+i+'</i>'+t+'</span>').join('')+'</div>';
   const sc = {}, alerts = [], flags = [];
   let cards = "";

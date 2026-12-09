@@ -9,12 +9,15 @@ if(OVR.audioText) AUD=OVR.audioText;
 var root = document.getElementById("app");
 var qs = new URLSearchParams(location.search);
 /* Rotation (Riyadh week): Sun-Mon set A (even-position activities), Tue-Wed set B (odd), Thu all 8, Fri-Sat off. ?day=0..6 is for testing. */
+/* The app day rolls over at 08:00 Riyadh (not midnight): activity progress is keyed by this date,
+   so every morning at 8 the child starts fresh while earlier days stay stored for the reports. */
+function appDayNow(){ var s=new Date(Date.now()-5*3600*1000); /* Riyadh = UTC+3, minus 8h => UTC-5 */ return {date:s.toISOString().slice(0,10), day:s.getUTCDay()}; }
 var ROT=(function(){
   var d=parseInt(qs.get("day"),10), test=!isNaN(d)&&d>=0&&d<=6;
-  if(!test){ try{ var w=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Riyadh",weekday:"short"}).format(new Date()); d={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[w]; }catch(e){} if(d==null||isNaN(d)) d=new Date().getDay(); }
-  var ds; try{ ds=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh"}).format(new Date()); }catch(e){ ds=new Date().toISOString().slice(0,10); }
-  return {day:d, off:d>=5, set:(d<=1?"A":(d<=3?"B":"ALL")), date:ds, test:test};
+  var n=appDayNow(); if(!test) d=n.day;
+  return {day:d, off:d>=5, set:(d<=1?"A":(d<=3?"B":"ALL")), date:n.date, test:test};
 })();
+if(!ROT.test) setInterval(function(){ if(appDayNow().date!==ROT.date) location.reload(); }, 60000);
 var ROT_NAMES=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function rotateGoals(goals){
   goals.forEach(function(g){
