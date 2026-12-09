@@ -52,6 +52,7 @@
   #loginCard #loginBtn { width: 100%; padding: 13px; font-size: 1.05rem; margin-top: 2px; }
 .dov{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem}.ovb{color:#0f172a;font-weight:700;min-width:30px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ovb.sel{background:var(--c);color:#fff!important;border-color:var(--c)}.ovb.rst{color:#991b1b;margin-inline-start:6px}.dlvl small{opacity:.7}
 .dtr{display:flex;align-items:center;gap:8px;margin-top:8px}.dtrl{font-size:.74rem;color:#64748b}.dtrend{width:150px;height:44px;background:#f8fafc;border-radius:8px}.dwarn{margin-top:8px;padding:6px 10px;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:.8rem;line-height:1.5}.dwarn.gap{background:#fffbeb;color:#92400e}.dcard.alert{box-shadow:0 0 0 2px #fca5a5}.dalert{margin:8px 0;padding:8px 12px;border-radius:12px;background:#fef2f2;color:#991b1b;font-size:.85rem;line-height:1.6}.dalert.gap{background:#fffbeb;color:#92400e}
+.pgsum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pgsum span{flex:1 1 90px;background:#f6faf9;border:1px solid #e2e8e6;border-radius:10px;padding:8px 10px;font-size:.78rem;color:#64748b;text-align:center}.pgsum b{display:block;font-size:1.25rem;color:#0e8791}.pgchart{width:100%;height:auto;background:#f8fafc;border-radius:10px}.pgleg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:#475569;margin:6px 0}.pgleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .navbar{display:flex;gap:8px;margin:0 0 12px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:5}
 .nav-btn{flex:1;margin:0;background:transparent;color:#0e8791;border:0;box-shadow:none;font-weight:700}
 .nav-btn.sel{background:#0e8791;color:#fff}
@@ -149,6 +150,13 @@
       </div>
     </div>
 
+    <div class="card" id="progCard">
+      <details id="progDet">
+        <summary style="cursor:pointer;font-weight:800;font-size:1.05rem;color:#0f172a">تطوّر المستفيد عبر الأسابيع</summary>
+        <div id="progBody"><p class="muted">جاري التحميل…</p></div>
+        <div class="row" style="margin:10px 0 0"><label class="muted" for="progStation">المحطة:</label><select id="progStation" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3;max-width:100%"><option value="">كل المحطات</option></select></div>
+      </details>
+    </div>
     <div class="card" id="dailyCard">
       <h2>بطاقة اليوم</h2>
       <div id="dailyBody"><p class="muted">لا بيانات بعد.</p></div>
@@ -457,7 +465,7 @@ async function selectBen(id){
     else { $("curWeek").textContent = "لا أهداف مسندة بعد"; }
     renderBankChecks();
   }
-  renderDaily(); renderDepts();
+  progReset(); renderDaily(); renderDepts();
 }
 
 function renderBank(){
@@ -668,6 +676,56 @@ function buildDailyText(codes, sc, titles, asmt, todayStr, alerts, flags){
   if(gc) t += "رابط الأنشطة: "+guardianUrl(gc)+"\n";
   return t;
 }
+
+/* ---- progress over time (lazy, client-side) ---- */
+let progCache=null, progBenId=null;
+function weekStart(dk){ const p=dk.split("-"), t=Date.UTC(+p[0],+p[1]-1,+p[2]); return new Date(t-new Date(t).getUTCDay()*86400000); }
+function progReset(){ progCache=null; progBenId=null; if($("progDet")&&$("progDet").open) loadProg(); else if($("progBody")) $("progBody").innerHTML='<p class="muted">افتح القسم لعرض التطور.</p>'; }
+async function loadProg(){
+  if(!curBen) return;
+  const id=curBen.id; $("progBody").innerHTML='<p class="muted">جاري التحميل…</p>';
+  try{
+    if(progBenId!==id||!progCache){ progCache=await api("progress?beneficiary_id=eq."+id+"&select=goal_code,activity_id,first_try,completed_at&order=completed_at.asc&limit=10000"); progBenId=id; }
+    if(!curBen||curBen.id!==id) return;
+    const sel=$("progStation"), stNames=[]; const stOf={};
+    bank.forEach(g=>{ const st=g.domains&&g.domains.stations?g.domains.stations:null; if(st){ stOf[g.code]=st.name; if(!stNames.some(x=>x.n===st.name)) stNames.push({n:st.name,s:st.sort}); } });
+    if(sel.options.length<=1){ stNames.sort((a,b)=>a.s-b.s).forEach(x=>{ const o=document.createElement("option"); o.value=x.n; o.textContent=x.n; sel.appendChild(o); }); }
+    renderProg(stOf);
+  }catch(e){ $("progBody").innerHTML='<p class="muted">تعذر تحميل البيانات.</p>'; }
+}
+function renderProg(stOf){
+  const f=$("progStation").value, nf=n=>String(n).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+  const rows=(progCache||[]).filter(r=>!f||stOf[r.goal_code]===f);
+  if(!rows.length){ $("progBody").innerHTML='<p class="muted">لا نشاط مسجل'+(f?' في هذه المحطة':'')+' بعد.</p>'; return; }
+  // goal achieved on a day = automatic score level 3 or 4 (same rule as today card); each goal counted once per week
+  const byGD={}, dayset={};
+  rows.forEach(r=>{ const dk=dayKey(r.completed_at); dayset[dk]=1; (byGD[r.goal_code+"|"+dk]=byGD[r.goal_code+"|"+dk]||[]).push(r); });
+  const W={};
+  Object.keys(byGD).forEach(k=>{ const i=k.indexOf("|"), code=k.slice(0,i), dk=k.slice(i+1);
+    if(scoreGoal(byGD[k],dayTotal(dk)).lv>=3){ const wk=weekStart(dk).toISOString().slice(0,10); (W[wk]=W[wk]||{})[code]=1; } });
+  const days=Object.keys(dayset).sort(), first=weekStart(days[0]).getTime(), lastW=weekStart(days[days.length-1]).getTime();
+  const wks=[]; for(let t=first;t<=lastW;t+=7*86400000) wks.push(new Date(t).toISOString().slice(0,10));
+  const vals=wks.map(k=>W[k]?Object.keys(W[k]).length:0);
+  const total=vals.reduce((a,b)=>a+b,0), avg=total/wks.length;
+  // longest streak of consecutive training days (Friday and Saturday are skipped, program runs Sunday to Thursday)
+  const wd=dk=>{ const p=dk.split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); };
+  const nextTr=dk=>{ const p=dk.split("-"); let t=Date.UTC(+p[0],+p[1]-1,+p[2]); do{ t+=86400000; }while([5,6].indexOf(new Date(t).getUTCDay())>=0); return new Date(t).toISOString().slice(0,10); };
+  let best=0, cur=0, prev=null;
+  days.filter(d=>[5,6].indexOf(wd(d))<0).forEach(d=>{ cur=(prev&&nextTr(prev)===d)?cur+1:1; prev=d; if(cur>best) best=cur; });
+  const max=Math.max(4,...vals), VW=360,VH=200,L=30,R=10,T=22,B=40;
+  const n=wks.length, X=i=>n===1?(L+(VW-L-R)/2):VW-R-14-i*((VW-L-R-28)/(n-1)), Y=v=>T+(VH-T-B)*(1-v/max);
+  let g="",d="",dots="",lab="";
+  [0,0.5,1].forEach(q=>{ const y=T+(VH-T-B)*(1-q); g+='<line x1="'+L+'" x2="'+(VW-R)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0" stroke-dasharray="2 3"/><text x="'+(L-4)+'" y="'+(y+3)+'" font-size="11" fill="#94a3b8" text-anchor="end">'+nf(Math.round(q*max))+'</text>'; });
+  const step=Math.ceil(n/8);
+  vals.forEach((v,i)=>{ const x=X(i), y=Y(v); d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" ";
+    dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="#0f766e"/>'+(n<=14||i%step===0||i===n-1?'<text x="'+x.toFixed(1)+'" y="'+(y-7).toFixed(1)+'" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">'+nf(v)+'</text>':'');
+    if(i%step===0||i===n-1) lab+='<text x="'+x.toFixed(1)+'" y="'+(VH-B+16)+'" font-size="11" fill="#64748b" text-anchor="middle">'+nf(i+1)+'</text>'; });
+  const svg='<svg class="pgchart" dir="ltr" viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="الأهداف المحققة في كل أسبوع">'+g+'<path d="'+d+'" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>'+dots+lab+'<text x="'+((L+VW-R)/2)+'" y="'+(VH-6)+'" font-size="11" fill="#64748b" text-anchor="middle">الأسبوع منذ بداية المستفيد</text></svg>';
+  $("progBody").innerHTML='<div class="pgsum"><span>إجمالي الإنجازات<b>'+nf(total)+'</b></span><span>المتوسط الأسبوعي<b>'+nf((Math.round(avg*10)/10).toString().replace(".","٫"))+'</b></span><span>أطول سلسلة أيام تدريب<b>'+nf(best)+'</b></span></div>'+svg+
+    '<p class="muted" style="margin-top:6px;font-size:.78rem">المحور العمودي: عدد الأهداف المحققة في الأسبوع (الهدف المحقق: تقييم تلقائي ٣ أو ٤ في يوم تدريب، ويُحسب مرة واحدة في الأسبوع). الأسبوع يبدأ الأحد. السلسلة تُحسب على أيام الأحد إلى الخميس.'+(f?' المحطة: «'+esc(f)+'».':'')+'</p>';
+}
+$("progDet").addEventListener("toggle",()=>{ if($("progDet").open) loadProg(); });
+$("progStation").onchange=()=>{ if(progCache) loadProg(); };
 
 async function exportLog(){
   if(!curBen) return;
