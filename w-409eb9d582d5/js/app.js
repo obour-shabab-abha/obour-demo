@@ -78,9 +78,17 @@ function bName(){ var t=qs.get("b")||(PKG.beneficiary&&PKG.beneficiary.token)||"
 var token = qs.get("b") || GCODE || (PKG.beneficiary && PKG.beneficiary.token) || "default";
 var SKEY = "obour:v2:" + token;
 
+/* data generation: test data before this moment was wiped on the server. A device whose local store is older
+   (or has no epoch) clears its local progress/assessments on load and keeps only its settings. */
+var DATA_EPOCH = "2026-12-09T14:37:00.000Z";
 function loadStore(){
-  try{ var s = JSON.parse(localStorage.getItem(SKEY)); if(s) return s; }catch(e){}
-  return {prog:{}, assess:{}, settings:{vol:1, muteFx:false, noFx:false, tts:true}, last:null, startedAt:new Date().toISOString()};
+  try{ var s = JSON.parse(localStorage.getItem(SKEY));
+    if(s){
+      if(!s.epoch || s.epoch < DATA_EPOCH){ s = {prog:{}, assess:{}, settings:s.settings||{vol:1, muteFx:false, noFx:false, tts:true}, last:null, startedAt:new Date().toISOString(), epoch:DATA_EPOCH}; try{ localStorage.setItem(SKEY, JSON.stringify(s)); }catch(e){} }
+      return s;
+    }
+  }catch(e){}
+  return {prog:{}, assess:{}, settings:{vol:1, muteFx:false, noFx:false, tts:true}, last:null, startedAt:new Date().toISOString(), epoch:DATA_EPOCH};
 }
 var store = loadStore();
 function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(store)); }catch(e){} }
@@ -1003,7 +1011,7 @@ function renderSettings(){
     if(!armed){ armed=true; rb.textContent="متأكد؟ اضغط مرة ثانية"; rb.style.background="#c0392b"; rb.style.color="#fff";
       armTimer=setTimeout(disarm,4000); return; }
     clearTimeout(armTimer);
-    store={prog:{}, assess:{}, settings:store.settings, last:null, startedAt:new Date().toISOString()};
+    store={prog:{}, assess:{}, settings:store.settings, last:null, startedAt:new Date().toISOString(), epoch:DATA_EPOCH};
     save();
     toast("تم مسح التقدم — نبدأ من جديد");
     renderHome();
