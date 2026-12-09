@@ -139,6 +139,7 @@
         <button type="button" class="ghost" id="clearPicksBtn">مسح التحديد</button>
       </div>
       <div id="pickChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+      <input id="bankSearch" type="search" placeholder="🔍 ابحث عن هدف داخل المحطات..." autocomplete="off" style="width:100%;padding:10px 12px;margin-bottom:8px;border:1px solid #cbd5d3;border-radius:10px;font-size:15px;box-sizing:border-box"><div id="bankSearchInfo" class="muted" style="font-size:12px;margin-bottom:6px"></div>
       <div id="bankTree"></div>
       <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <button id="saveWeekBtn">حفظ أهداف الأسبوع</button>
@@ -424,7 +425,28 @@ function renderBank(){
     });
     tree.appendChild(ds);
   });
+  filterBank();
 }
+function normAr(t){ return String(t||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase().trim(); }
+function filterBank(){
+  const inp=$("bankSearch"); if(!inp) return;
+  const q=normAr(inp.value), words=q.split(/\s+/).filter(Boolean), info=$("bankSearchInfo");
+  let total=0;
+  document.querySelectorAll("#bankTree details.station").forEach(st=>{
+    let sm=0;
+    st.querySelectorAll("details.domain").forEach(dm=>{
+      let dc=0;
+      dm.querySelectorAll("label.goal-item").forEach(l=>{
+        const ok=!words.length||words.every(w=>normAr(l.textContent).includes(w));
+        l.style.display=ok?"":"none"; if(ok) dc++;
+      });
+      dm.style.display=dc?"":"none"; if(words.length) dm.open=dc>0; sm+=dc;
+    });
+    st.style.display=sm?"":"none"; if(words.length) st.open=sm>0; total+=sm;
+  });
+  info.textContent=words.length? ("نتائج البحث: "+total+" هدف"):"";
+}
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="bankSearch") filterBank(); });
 function renderBankChecks(){
   document.querySelectorAll("#bankTree input[type=checkbox]").forEach(cb=>{ cb.checked = picks.has(cb.dataset.code); });
   updCount();
