@@ -63,6 +63,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <link rel="stylesheet" href="css/brand.css?v=2">
+<style>
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+.dept-card{background:#fff;border:2px solid #dcebed;border-top:5px solid #23BFCB;border-radius:20px;padding:0 0 14px;text-align:center;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;font-family:inherit;color:inherit}
+.dept-card:active{transform:scale(.98)}
+.dept-card .dept-img{display:block;width:100%;height:auto;aspect-ratio:400/260;object-fit:cover}
+.dept-card h3{margin:10px 12px 4px;font-size:1.15rem;color:#0e8791}
+.dept-card .counts{font-size:.85rem;color:#6a777a}
+.dept-bar{display:flex;align-items:center;gap:12px;margin:10px 0}
+.dept-bar b{font-size:1.1rem;color:#0e8791}
+</style>
 </head>
 <body>
 <header class="brandbar"><div class="in">
@@ -108,6 +118,14 @@
       <p class="muted" style="margin-top:6px">المشرف يرى كل المستفيدين للقراءة فقط. حذف حساب أخصائي يتطلب نقل مستفيديه أولًا.</p>
     </div>
 
+    <div class="card" id="deptCard">
+      <h2>الأقسام</h2>
+      <p class="muted" id="deptHint">اختر المستفيد ثم القسم لإدارة أهدافه ومتابعة تقدمه.</p>
+      <div class="dept-grid" id="deptGrid"></div>
+    </div>
+
+    <div id="deptView" class="hidden">
+    <div class="dept-bar"><button type="button" class="ghost" id="deptBack">‹ الأقسام</button><b id="deptTitle"></b></div>
     <div class="card" id="weekCard">
       <h2>اختيار أهداف الأسبوع</h2>
       <div class="row" style="margin-bottom:10px">
@@ -135,12 +153,13 @@
         <button id="deleteBtn" class="danger">حذف سجل التقدم</button>
       </div>
     </div>
+    </div>
   </div>
 </main>
 <div id="toast" class="hidden"><span></span></div>
 <script src="vendor/jszip.min.js"></script>
 <script src="js/pptx.js?v=3"></script>
-<script src="js/pwa.js?v=52"></script>
+<script src="js/pwa.js?v=53"></script>
 <script src="js/footer.js?v=20"></script>
 <script>
 "use strict";
@@ -174,6 +193,28 @@ function doLogout(){
   location.reload();
 }
 let bens = [], bank = [], curBen = null, picks = new Set();
+/* departments registry (mirrors the child app). Add a department: put its image in assets/img and switch it on. */
+const DEPTS=[
+  {id:"rehab", title:"القسم التأهيلي", image:"assets/img/dept-rehab.svg", hidden:false}
+  /* {id:"speech", title:"قسم التخاطب", image:"assets/img/dept-speech.svg", hidden:true},
+     {id:"vocational", title:"القسم الوظيفي", image:"assets/img/dept-vocational.svg", hidden:true},
+     {id:"psych", title:"القسم النفسي", image:"assets/img/dept-psych.svg", hidden:true} */
+];
+let curDept=null;
+function renderDepts(){
+  const g=$("deptGrid"); if(!g) return; g.innerHTML="";
+  DEPTS.filter(d=>!d.hidden).forEach(d=>{
+    const t=document.createElement("button"); t.type="button"; t.className="dept-card";
+    t.innerHTML='<img class="dept-img" draggable="false" alt="'+esc(d.title)+'" src="'+esc(d.image)+'"><h3>'+esc(d.title)+'</h3><div class="counts">'+(bank.length?bank.length+" هدفًا في بنك الأهداف":"")+'</div>';
+    t.onclick=()=>openDept(d);
+    g.appendChild(t);
+  });
+  $("deptHint").textContent = curBen ? ("المستفيد: "+benName(curBen)+". اختر القسم.") : "اختر المستفيد ثم القسم لإدارة أهدافه ومتابعة تقدمه.";
+}
+function openDept(d){ curDept=d; $("deptCard").classList.add("hidden"); $("deptView").classList.remove("hidden"); $("deptTitle").textContent=d.title; window.scrollTo(0,0); }
+function closeDept(){ curDept=null; $("deptView").classList.add("hidden"); $("deptCard").classList.remove("hidden"); renderDepts(); window.scrollTo(0,0); }
+document.addEventListener("click",e=>{ if(e.target && e.target.id==="deptBack") closeDept(); });
+
 
 function toast(t){ const d=$("toast"); d.querySelector("span").textContent=t; d.classList.remove("hidden"); setTimeout(()=>d.classList.add("hidden"),2200); }
 function hdrs(){ return { "apikey": PK, "Authorization": "Bearer " + token, "Content-Type": "application/json" }; }
@@ -283,10 +324,11 @@ async function selectBen(id){
     else { $("curWeek").textContent = "لا أهداف مسندة بعد"; }
     renderBankChecks();
   }
-  renderDaily();
+  renderDaily(); renderDepts();
 }
 
 function renderBank(){
+  try{ renderDepts(); }catch(e){}
   const tree = $("bankTree"); tree.innerHTML = "";
   const byStation = {};
   bank.forEach(g=>{
