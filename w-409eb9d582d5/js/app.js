@@ -228,6 +228,38 @@ function navRow(extra){
   return row;
 }
 
+/* الأقسام: كل قسم له صورته الخاصة. لإضافة قسم جديد (التخاطب، الوظيفي، النفسي) أضف عنصرًا هنا مع صورته
+   assets/img/dept-<id>.svg وعيّن hidden:false حين يصبح جاهزًا. */
+var DEPTS=[
+  {id:"rehab", title:"القسم التأهيلي", image:"assets/img/dept-rehab.svg", hidden:false}
+  /* {id:"speech", title:"قسم التخاطب", image:"assets/img/dept-speech.svg", hidden:true},
+     {id:"vocational", title:"القسم الوظيفي", image:"assets/img/dept-vocational.svg", hidden:true},
+     {id:"psych", title:"القسم النفسي", image:"assets/img/dept-psych.svg", hidden:true} */
+];
+function renderDepartment(d){
+  root.innerHTML="";
+  var sc=el("div","screen");
+  sc.appendChild(header(PKG.center+" — "+PKG.branch, d.title));
+  sc.appendChild(navRow());
+  var hd=el("div","dept-head"); var im=el("img","dept-img"); im.src=d.image; im.alt=d.title; hd.appendChild(im);
+  hd.appendChild(el("h2",null,d.title)); sc.appendChild(hd);
+  var grid=el("div","goals");
+  PKG.goals.forEach(function(g){
+    var d=goalDone(g), card=el("button","goal-card");
+    card.style.borderColor = d===g.activities.length ? "#22c55e" : "transparent";
+    var gic=el("div","gicon",ic(g.icon,46)); gic.style.color=g.color||"#0e8791"; card.appendChild(gic);
+    card.appendChild(el("h3",null,g.title));
+    card.appendChild(el("div","counts","مكتمل: "+d+" • متبقٍ: "+(g.activities.length-d)));
+    var mb=el("div","mini-bar"); var mi=el("i"); mi.style.width=(g.activities.length? Math.round(d/g.activities.length*100):0)+"%"; mb.appendChild(mi); card.appendChild(mb);
+    if(d===g.activities.length) card.appendChild(el("span","badge-done",ic("check",12)+" مكتمل"));
+    card.onclick=function(){ stopAudio(); renderGoalIntro(g); };
+    grid.appendChild(card);
+  });
+  sc.appendChild(grid);
+  var back=el("button","big-btn ghost",ic("home",18)+" الرجوع إلى الأقسام"); back.onclick=function(){ stopAudio(); renderHome(); }; sc.appendChild(back);
+  root.appendChild(sc); window.scrollTo(0,0);
+}
+
 /* الصفحة الرئيسية */
 function renderHome(){
   root.innerHTML="";
@@ -279,19 +311,20 @@ function renderHome(){
       sc.appendChild(wk);
     }
   }
-  var grid=el("div","goals");
-  if(!(isRot && ROT.off)) PKG.goals.forEach(function(g){
-    var d=goalDone(g), card=el("button","goal-card");
-    card.style.borderColor = d===g.activities.length ? "#22c55e" : "transparent";
-    var gic=el("div","gicon",ic(g.icon,46)); gic.style.color=g.color||"#0e8791"; card.appendChild(gic);
-    card.appendChild(el("h3",null,g.title));
-    card.appendChild(el("div","counts","مكتمل: "+d+" • متبقٍ: "+(g.activities.length-d)));
-    var mb=el("div","mini-bar"); var mi=el("i"); mi.style.width=(g.activities.length? Math.round(d/g.activities.length*100):0)+"%"; mb.appendChild(mi); card.appendChild(mb);
-    if(d===g.activities.length) card.appendChild(el("span","badge-done",ic("check",12)+" مكتمل"));
-    card.onclick=function(){ stopAudio(); renderGoalIntro(g); };
-    grid.appendChild(card);
-  });
-  sc.appendChild(grid);
+  if(!(isRot && ROT.off)){
+    var dsec=el("div","section depts"); dsec.appendChild(el("h3",null,ic("people",22)+" الأقسام"));
+    var dgrid=el("div","dept-grid");
+    DEPTS.filter(function(d){ return !d.hidden; }).forEach(function(d){
+      var gl=PKG.goals, dd=0, tot=0; gl.forEach(function(g){ dd+=goalDone(g); tot+=g.activities.length; });
+      var t=el("button","dept-card");
+      t.appendChild(el("img","dept-img")); t.firstChild.src=d.image; t.firstChild.alt=d.title; t.firstChild.draggable=false;
+      t.appendChild(el("h3",null,d.title));
+      t.appendChild(el("div","counts",gl.length+" أهداف • أنشطة اليوم "+dd+"/"+tot));
+      t.onclick=function(){ stopAudio(); renderDepartment(d); };
+      dgrid.appendChild(t);
+    });
+    dsec.appendChild(dgrid); sc.appendChild(dsec);
+  }
 
   var gs=el("div","section");
   gs.appendChild(el("h3",null,ic("people",22)+" إرشادات ولي الأمر"));

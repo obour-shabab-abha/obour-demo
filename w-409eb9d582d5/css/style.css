@@ -224,3 +224,14 @@ img.g8neg{background-image:linear-gradient(to top left,transparent 43%,rgba(220,
 .g8bin img.g8pic{pointer-events:auto;cursor:pointer}.g8bin h4.g8lbl{cursor:pointer}
 .vid-dl{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:#0e8791;font-weight:700;font-size:.92rem;text-decoration:none}
 .vid-dl:hover{text-decoration:underline}
+
+/* الأقسام */
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+.dept-card{background:#fff;border:2px solid var(--line,#dcebed);border-top:5px solid #23BFCB;border-radius:20px;padding:0 0 14px;text-align:center;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
+.dept-card:active{transform:scale(.98)}
+.dept-card .dept-img{display:block;width:100%;height:auto;aspect-ratio:400/260;object-fit:cover}
+.dept-card h3{margin:10px 12px 4px;font-size:1.15rem;color:var(--teal-deep)}
+.dept-card .counts{font-size:.85rem;color:var(--muted)}
+.dept-head{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin:12px 0;text-align:center;border-top:5px solid #23BFCB}
+.dept-head .dept-img{display:block;width:100%;max-height:200px;object-fit:cover}
+.dept-head h2{margin:10px 0 14px;font-size:1.3rem;color:var(--teal-deep)}
