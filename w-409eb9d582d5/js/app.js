@@ -1004,6 +1004,37 @@ function renderSettings(){
   sec.appendChild(sw("كتم المؤثرات الصوتية","muteFx","يوقف التصفيق والمؤثرات، ويبقي صوت التعليمات"));
   sec.appendChild(sw("إيقاف الاحتفالات البصرية","noFx","للمستفيدين ذوي الحساسية الحسية: بلا نجوم ولا قصاصات"));
   sec.appendChild(sw("الصوت البديل (قراءة المتصفح)","tts","يُستخدم فقط عند غياب ملف صوتي مسجل"));
+  if(GCODE){
+    var REM_VAPID="BGyx9s_3HWCvEzbrGYLA9P2CDRt2IYv2G1tihzRq8R7ygkKq3omFObbpSFW8iJYj07Myd1wHygYJVDQE3B1L5zY";
+    function u8rem(b64){ var p="=".repeat((4-b64.length%4)%4), sx=atob((b64+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(sx,function(c){return c.charCodeAt(0);}); }
+    function pushOk(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+    var iosDev=/iphone|ipad|ipod/i.test(navigator.userAgent), isStd=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+    var rr=el("div","settings-row");
+    var hint=(iosDev&&!isStd)?"على آيفون: ثبّت البرنامج على الشاشة الرئيسية أولًا، ثم فعّل التذكير من داخله":"إشعار صوتي يوميًا ٩ صباحًا و٤ عصرًا إذا لم يتدرّب طفلك بعد، ويصل حتى والتطبيق مغلق";
+    rr.appendChild(el("span",null,"<div>تذكير بوقت التدريب</div><div style='font-size:.78rem;color:#5b7a76'>"+hint+"</div>"));
+    var rbtn=el("button","switch"); rbtn.setAttribute("aria-label","تذكير بوقت التدريب");
+    var rbusy=false;
+    if(pushOk()){ navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager.getSubscription(); }).then(function(sub){ rbtn.classList.toggle("on",!!(sub&&Notification.permission==="granted")); }).catch(function(){}); }
+    rbtn.onclick=function(){
+      if(rbusy) return;
+      if(!pushOk()){ toast((iosDev&&!isStd)?"ثبّت البرنامج على الشاشة الرئيسية أولًا":"هذا المتصفح لا يدعم الإشعارات"); return; }
+      rbusy=true;
+      navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription().then(function(sub){
+          if(sub){ var ep=sub.endpoint;
+            return sub.unsubscribe().then(function(){ return apiPost({action:"push-unsub",endpoint:ep}); }).then(function(){ rbtn.classList.remove("on"); toast("توقف تذكير وقت التدريب"); });
+          }
+          return Notification.requestPermission().then(function(perm){
+            if(perm!=="granted"){ toast("لم يتم السماح بالإشعارات"); return; }
+            return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8rem(REM_VAPID)}).then(function(s2){
+              return apiPost({action:"push-sub",sub:s2.toJSON()}).then(function(r){ if(!r||!r.ok) throw 0; rbtn.classList.add("on"); toast("تم تفعيل التذكير — يصلك ٩ صباحًا و٤ عصرًا إذا لم يتدرّب طفلك بعد"); });
+            });
+          });
+        });
+      }).catch(function(){ toast("تعذر التفعيل، جرّب مرة أخرى"); }).then(function(){ rbusy=false; });
+    };
+    rr.appendChild(rbtn); sec.appendChild(rr);
+  }
   var rs=el("div","settings-row");
   rs.appendChild(el("span",null,"<div>إعادة البدء من الصفر</div><div style='font-size:.78rem;color:#5b7a76'>يمسح كل التقدم والإجابات والتقييمات، ويبقي الاسم والإعدادات</div>"));
   var rb=el("button",null,"إعادة البدء");
