@@ -590,7 +590,7 @@ async function saveWeek(){
 const LV=["لم ينفذ المهمة","نفّذ المهمة بشكل ضعيف (بمساعدة كاملة)","نفّذ المهمة بمساعدة جزئية كبيرة","نفّذ المهمة بمساعدة جزئية وتطابق شبه كامل","أنجز المهمة بشكل تام بدون مساعدة"];
 const LVC=["#dc2626","#ea580c","#d97706","#65a30d","#16a34a"];
 const TOTAL_ACT=8;
-function dayTotal(dk){ const p=dk.split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()===4?8:4; }
+function dayTotal(dk){ const p=dk.split("-"); if(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()!==4) return 4; return dk>="2026-12-13"?16:8; }
 const SCALE_START="2026-12-08T19:30:00.000Z";
 function scoreGoal(rows,total){
   total=total||TOTAL_ACT;
@@ -668,7 +668,7 @@ async function renderDaily(){
       '<div class="dlvl">'+LV[r.lv]+(r.manual?' <small>(تعديل المختص، التلقائي '+r.auto+')</small>':'')+'</div>'+
       '<div class="dbar">'+[0,1,2,3,4].map(i=>'<span'+(i<=r.lv?' class="on"':'')+'></span>').join('')+'</div>'+
       '<div class="dstats"><span>أنشطة منجزة <b>'+r.done+'/'+r.total+'</b></span><span>من أول محاولة <b>'+r.ft+'</b></span><span>أخطاء <b>'+r.wrong+'</b></span>'+(r.g!=null?'<span>تقييم ولي الأمر <b>'+r.g+'</b></span>':'')+'</div>'+
-      '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series,days.map(dk=>dayTotal(dk)===8))+'</div>'+
+      '<div class="dtr"><span class="dtrl">آخر '+TREND_DAYS+' يومًا</span>'+trendSvg(series,days.map(dk=>dayTotal(dk)>4))+'</div>'+
       (low?'<div class="dwarn"><b>تنبيه:</b> التقييم ٠ أو ١ لثلاثة أيام متتالية. يُنصح بتغيير الهدف أو تبسيطه.</div>':'')+
       (gap?'<div class="dwarn gap"><b>ملاحظة:</b> فرق كبير بين تقييم ولي الأمر ('+r.g+') والتقييم التلقائي ('+r.auto+'). يُنصح بمراجعته.</div>':'')+
       '<div class="dov">تعديل التقييم: '+[0,1,2,3,4].map(i=>'<button type="button" data-g="'+esc(code)+'" data-l="'+i+'" class="ovb'+(r.manual&&r.lv===i?' sel':'')+'">'+i+'</button>').join('')+(r.manual?'<button type="button" data-g="'+esc(code)+'" data-l="-1" class="ovb rst">إلغاء التعديل</button>':'')+'</div></div>';

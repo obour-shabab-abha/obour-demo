@@ -8,21 +8,24 @@ try{ OVR=(JSON.parse(localStorage.getItem("obour:admin:v1"))||{}).overrides||{};
 if(OVR.audioText) AUD=OVR.audioText;
 var root = document.getElementById("app");
 var qs = new URLSearchParams(location.search);
-/* Rotation (Riyadh week): Sun-Mon set A (even-position activities), Tue-Wed set B (odd), Thu all 8, Fri-Sat off. ?day=0..6 is for testing. */
+/* Rotation (Riyadh week): until 2026-12-13 Sun-Mon set A (even-position), Tue-Wed set B (odd), Thu all, Fri-Sat off.
+   From 2026-12-13 (16 activities per goal): Sun-Thu quarters (i%4), Thu all 16 review, Fri-Sat off. ?day=0..6 and ?date=YYYY-MM-DD are for testing. */
 /* The app day rolls over at 08:00 Riyadh (not midnight): activity progress is keyed by this date,
    so every morning at 8 the child starts fresh while earlier days stay stored for the reports. */
 function appDayNow(){ var s=new Date(Date.now()-5*3600*1000); /* Riyadh = UTC+3, minus 8h => UTC-5 */ return {date:s.toISOString().slice(0,10), day:s.getUTCDay()}; }
 var ROT=(function(){
   var d=parseInt(qs.get("day"),10), test=!isNaN(d)&&d>=0&&d<=6;
-  var n=appDayNow(); if(!test) d=n.day;
-  return {day:d, off:d>=5, set:(d<=1?"A":(d<=3?"B":"ALL")), date:n.date, test:test};
+  var n=appDayNow(); if(!test) d=n.day; else if(qs.get("date")) n={date:qs.get("date"), day:d};
+  return {day:d, off:d>=5, set:(d<=1?"A":(d<=3?"B":"ALL")), rot16:n.date>="2026-12-13", date:n.date, test:test};
 })();
 if(!ROT.test) setInterval(function(){ if(appDayNow().date!==ROT.date) location.reload(); }, 60000);
 var ROT_NAMES=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function rotateGoals(goals){
   goals.forEach(function(g){
     var all=g.activities||[];
-    var sel=all.filter(function(a,i){ return ROT.set==="ALL" || (ROT.set==="A" ? i%2===0 : i%2===1); });
+    var sel;
+    if(ROT.rot16) sel=all.filter(function(a,i){ return ROT.day===4 || (all.length>=16 ? i%4===ROT.day : i%2===ROT.day%2); });
+    else sel=all.filter(function(a,i){ return ROT.set==="ALL" || (ROT.set==="A" ? i%2===0 : i%2===1); });
     g.allActivities=all;
     g.activities=ROT.off?[]:sel.map(function(a){ var c=Object.assign({},a); c.baseId=a.id; c.id=a.id+"@"+ROT.date+(ROT.test?"t"+ROT.day:""); return c; });
   });
@@ -201,7 +204,7 @@ function doneActs(){ var n=0; PKG.goals.forEach(function(g){ g.activities.forEac
 function goalDone(g){ return g.activities.filter(function(a){ return store.prog[a.id] && store.prog[a.id].done; }).length; }
 function goalWeekStats(g){
   var pre="g"+g.code+"-", wd=weekDates(), n=(g.allActivities||g.activities).length, s={done:0,total:0,first:0,retry:0,wrong:0};
-  wd.forEach(function(dt,di){ s.total += (di===4)? n : Math.ceil(n/2); });
+  wd.forEach(function(dt,di){ s.total += ROT.rot16 ? ((di===4)? n : (n>=16?Math.round(n/4):Math.ceil(n/2))) : ((di===4)? n : Math.ceil(n/2)); });
   Object.keys(store.prog).forEach(function(k){ var p=store.prog[k]; if(k.indexOf(pre)!==0||!p||!p.done) return; var at=k.indexOf("@"); if(at<0) return; if(wd.indexOf(k.slice(at+1,at+11))<0) return; s.done++; if(p.firstTry) s.first++; else s.retry++; s.wrong+=(p.wrong||0); });
   return s;
 }
@@ -300,14 +303,15 @@ function deptBodyA(sc){
   if(isRot){
     var dn=ROT_NAMES[ROT.day];
     var msg = ROT.off ? "اليوم "+dn+" إجازة، نشوفك يوم الأحد بإذن الله. هذا تقدمك هذا الأسبوع."
-      : (ROT.set==="ALL" ? "اليوم "+dn+": يوم المراجعة. نتدرب على كل الأنشطة ونشوف تقدمنا هذا الأسبوع."
-      : "اليوم "+dn+": أنشطة المجموعة "+(ROT.set==="A"?"الأولى":"الثانية")+". الأنشطة تتغير كل يومين، ويوم الخميس نراجع الكل.");
+      : (ROT.day===4 ? "اليوم "+dn+": يوم المراجعة. نتدرب على كل الأنشطة ونشوف تقدمنا هذا الأسبوع."
+      : (ROT.rot16 ? "اليوم "+dn+": أنشطة اليوم. الأنشطة تتغير كل يوم، ويوم الخميس نراجع الكل."
+      : "اليوم "+dn+": أنشطة المجموعة "+(ROT.set==="A"?"الأولى":"الثانية")+". الأنشطة تتغير كل يومين، ويوم الخميس نراجع الكل."));
     var rb2=el("div","section"); rb2.appendChild(el("h3",null,ic("cal",22)+" "+msg)); sc.appendChild(rb2);
     if(ROT.off || ROT.set==="ALL"){
       var wd=weekDates(), wk=el("div","section"); wk.appendChild(el("h3",null,ic("chart",22)+" تقدم الأسبوع"));
       PKG.goals.forEach(function(g){
         var chips=wd.map(function(dt,di){
-          var tot=(di===4)?(g.allActivities||[]).length:Math.ceil((g.allActivities||[]).length/2), n=0, pre="g"+g.code+"-";
+          var AL=(g.allActivities||[]).length, tot=ROT.rot16?((di===4)?AL:(AL>=16?Math.round(AL/4):Math.ceil(AL/2))):((di===4)?AL:Math.ceil(AL/2)), n=0, pre="g"+g.code+"-";
           Object.keys(store.prog).forEach(function(k){ if(k.indexOf(pre)===0 && k.indexOf("@"+dt)>0 && store.prog[k].done) n++; });
           var full=tot>0&&n>=tot;
           return "<span style='display:inline-block;margin:2px;padding:3px 8px;border-radius:99px;font-size:.78rem;background:"+(full?"#dcfce7":(n?"#fef3c7":"#f1f5f9"))+"'>"+ROT_NAMES[di]+" "+n+"/"+tot+"</span>";
