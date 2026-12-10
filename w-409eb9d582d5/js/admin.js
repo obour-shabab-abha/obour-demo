@@ -1,4 +1,4 @@
-/* لوحة تحكم الأخصائي - عبور */
+/* لوحة تحكم الأخصائي - تدريب عن بعد */
 (function(){
 "use strict";
 var DEF = window.OBOUR_DEFAULT_PACKAGE;
@@ -61,7 +61,7 @@ function render(tab){
   var sc=el("div","screen");
   var top=el("div","topbar");
   var lg=el("img"); lg.src=ADM.overrides.logo||"assets/img/logo.png"; lg.className="logo"; top.appendChild(lg);
-  top.appendChild(el("div","titles","<h1>لوحة تحكم الأخصائي</h1><p>"+DEF.center+" — "+DEF.branch+"</p>"));
+  top.appendChild(el("div","titles","<h1>لوحة تحكم الأخصائي</h1><p>تدريب عن بعد</p>"));
   var out=el("button","icon-btn","🚪"); out.onclick=gate; top.appendChild(out);
   sc.appendChild(top);
   var tabs=el("div","adm-tabs");
@@ -178,7 +178,7 @@ function drawPkg(holder, tok){
 /* الوسائط */
 function tabMedia(body){
   var lg=el("div","adm-row");
-  lg.appendChild(el("h3",null,"شعار عبور الرسمي"));
+  lg.appendChild(el("h3",null,"شعار البرنامج"));
   var cur=el("img"); cur.src=ADM.overrides.logo||"assets/img/logo.png"; cur.style.height="60px"; lg.appendChild(cur);
   var fi=el("input"); fi.type="file"; fi.accept="image/*";
   fi.onchange=function(){
