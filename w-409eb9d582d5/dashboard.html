@@ -57,6 +57,17 @@
 @font-face{font-family:"Plex Arabic";src:url("assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");font-weight:500}
 @font-face{font-family:"Plex Arabic";src:url("assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700}
 #mrOverlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;overflow:auto;padding:12px}#mrOverlay .mr-bar{max-width:760px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap}
+#clOverlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;overflow:auto;padding:12px}
+#clOverlay .cl-bar{max-width:860px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap}
+#clOverlay .cl-sheet{max-width:860px;margin:0 auto;background:#fff;border-radius:14px;padding:20px 22px;direction:rtl}
+#clOverlay .cl-sheet h2{margin:0 0 2px;font-size:1.15rem;color:#0f766e}
+#clOverlay .cl-sub{font-size:.8rem;color:#64748b;margin-bottom:12px}
+#clOverlay table{width:100%;border-collapse:collapse;font-size:.85rem}
+#clOverlay th{background:#f0fdfa;color:#0f766e;padding:8px 10px;text-align:right;border-bottom:2px solid #99f6e4}
+#clOverlay td{padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#1e293b;vertical-align:top}
+#clOverlay .hash{font-family:monospace;font-size:.72rem;color:#64748b;direction:ltr;display:inline-block}
+#clOverlay .ua{font-size:.72rem;color:#64748b;max-width:260px;display:inline-block;word-break:break-all;direction:ltr;text-align:left}
+@media print{body>*:not(#clOverlay){display:none!important}#clOverlay{position:static;background:#fff;padding:0;overflow:visible}#clOverlay .cl-bar{display:none!important}}
 #mrSheet,#mrSheet *{font-family:"Plex Arabic",Tahoma,sans-serif}#mrSheet{max-width:760px;margin:0 auto 20px;background:#fff;border-radius:16px;padding:0 0 22px;color:#153c39;direction:rtl;overflow:hidden;line-height:1.7}
 .mr-head{background:linear-gradient(135deg,#0b6b73,#0e8791 70%,#23BFCB);padding:22px 26px 20px;display:flex;gap:16px;align-items:center;color:#fff}.mr-logo{background:#fff;border-radius:18px;padding:8px;width:82px;height:82px;flex:none;display:flex;align-items:center;justify-content:center}.mr-logo img{width:100%;height:auto}.mr-head h2{font-size:1.55rem;margin:0;color:#fff;font-weight:700}.mr-head p{margin:2px 0 0;font-size:.85rem;opacity:.92}
 .mr-gold{height:5px;background:linear-gradient(90deg,#b8860b,#f5c542,#b8860b)}
@@ -170,7 +181,7 @@
         <summary style="cursor:pointer;font-weight:800;font-size:1.05rem;color:#0f172a">تطوّر المستفيد عبر الأسابيع</summary>
         <div id="progBody"><p class="muted">جاري التحميل…</p></div>
         <div class="row" style="margin:10px 0 0"><label class="muted" for="progStation">المحطة:</label><select id="progStation" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3;max-width:100%"><option value="">كل المحطات</option></select></div>
-        <div class="row" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)"><label class="muted" for="mrMonth">التقرير الشهري:</label><select id="mrMonth" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3"></select><button type="button" class="ghost" id="mrBtn">عرض التقرير الشهري</button></div>
+        <div class="row" style="margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)"><label class="muted" for="mrMonth">التقرير الشهري:</label><select id="mrMonth" style="padding:8px;border-radius:8px;border:1px solid #cbd5d3"></select><button type="button" class="ghost" id="mrBtn">عرض التقرير الشهري</button><button type="button" class="ghost" id="clBtn">سجل الموافقات</button></div>
       </details>
     </div>
     <div class="card" id="dailyCard">
@@ -855,6 +866,35 @@ function fillMonths(){
   sel.innerHTML=Object.keys(ms).sort().reverse().map(m=>'<option value="'+m+'">'+monthName(m)+'</option>').join("");
 }
 $("mrBtn").onclick=()=>{ openMonthly().catch(()=>toast("تعذر تحميل البيانات")); };
+
+/* ---- consent log (guardian consent records for the current beneficiary) ---- */
+function clFmt(iso){ const d=new Date(iso); return NF(d.toLocaleDateString("ar-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"}))+' · '+NF(d.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})); }
+async function openConsentLog(){
+  if(!curBen) return;
+  let rows=[];
+  try{ rows=await api("consents?beneficiary_id=eq."+curBen.id+"&select=version,code,text_hash,ua,created_at&order=created_at.desc&limit=200"); }
+  catch(e){ toast("تعذر تحميل سجل الموافقات"); return; }
+  let o=$("clOverlay"); if(o) o.remove();
+  o=document.createElement("div"); o.id="clOverlay";
+  const head='<div class="cl-bar"><button type="button" id="clCsv">تصدير CSV</button><button type="button" id="clPrint" class="ghost" style="background:#fff">طباعة</button><button type="button" class="ghost" id="clClose" style="background:#fff">إغلاق</button></div>';
+  let body;
+  if(!rows||!rows.length){ body='<p class="muted">لا توجد موافقات مسجلة لهذا المستفيد بعد.</p>'; }
+  else{
+    body='<table><tr><th>التاريخ والوقت</th><th>إصدار النص</th><th>رمز ولي الأمر</th><th>بصمة النص (SHA-256)</th><th>الجهاز / المتصفح</th></tr>'+
+      rows.map(r=>'<tr><td>'+clFmt(r.created_at)+'</td><td>'+esc(r.version||"-")+'</td><td>'+esc(r.code||"-")+'</td><td><span class="hash">'+esc((r.text_hash||"-").slice(0,16))+'…</span></td><td><span class="ua">'+esc(r.ua||"-")+'</span></td></tr>').join("")+'</table>';
+  }
+  o.innerHTML=head+'<div class="cl-sheet"><h2>سجل موافقات ولي الأمر</h2><div class="cl-sub">المستفيد: '+esc(benName(curBen))+' · يوثّق هذا السجل موافقة ولي الأمر على نص الموافقة المعروض في التطبيق (الإصدار، البصمة، التاريخ، والجهاز).</div>'+body+'</div>';
+  document.body.appendChild(o);
+  $("clClose").onclick=()=>o.remove();
+  $("clPrint").onclick=()=>window.print();
+  $("clCsv").onclick=()=>{
+    const rows2=rows||[];
+    const csv="\ufeff"+["date,version,code,text_hash,ua"].concat(rows2.map(r=>[r.created_at,r.version||"",r.code||"",r.text_hash||"",(r.ua||"").replace(/[\r\n,]+/g," ")].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(","))).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    a.download="consent-log-"+(curBen.id||"")+".csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+}
+$("clBtn").onclick=()=>{ openConsentLog(); };
 
 async function exportLog(){
   if(!curBen) return;
