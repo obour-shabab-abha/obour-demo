@@ -1,8 +1,8 @@
 {
  "id": "obour-specialist",
- "name": "ريهاتراك للأخصائيين",
- "short_name": "ريهاتراك أخصائي",
- "description": "لوحة الأخصائي - ريهاتراك | عبور للرعاية والتأهيل",
+ "name": "تدريب عن بعد للأخصائيين",
+ "short_name": "تدريب عن بعد أخصائي",
+ "description": "لوحة الأخصائي - تدريب عن بعد",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "dashboard.html?source=pwa",

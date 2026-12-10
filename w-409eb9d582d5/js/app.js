@@ -1,4 +1,4 @@
-/* حقيبة ريهاتراك التدريبية - محرك التطبيق */
+/* تدريب عن بعد - محرك التطبيق */
 (function(){
 "use strict";
 var PKG = window.OBOUR_PACKAGE || window.OBOUR_DEFAULT_PACKAGE;
@@ -41,16 +41,16 @@ function apiPost(body){ body.code = GCODE; return fetch(OBOUR_API, {method:"POST
 var VIEW_ONLY = false;
 function consentThen(cb){
   if(!GCODE) return cb();
-  try{ if(localStorage.getItem("obour:consent:"+GCODE)==="v1") return cb(); }catch(e){}
+  try{ if(localStorage.getItem("obour:consent:"+GCODE)==="v2") return cb(); }catch(e){}
   var ov=el("div"); ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
   var box=el("div"); box.style.cssText="background:#fff;border-radius:14px;max-width:430px;padding:20px;max-height:85vh;overflow:auto";
-  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق (ريهاتراك) التدريبي من مركز عبور للرعاية والتأهيل (فرع شباب شمال أبها) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
+  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق (تدريب عن بعد) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>برنامج تدريب عن بعد هو عمل مستقل من تطوير عبدالرحمن محمود، وليس تابعًا لمركز عبور للرعاية والتأهيل ولا يمثله.</b></p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
   var okB=el("button","big-btn","أوافق — ابدأ التدريب");
   okB.onclick=function(){
     okB.disabled=true;
-    apiPost({action:"event",kind:"consent",version:"v1"}).then(function(r){
+    apiPost({action:"event",kind:"consent",version:"v2"}).then(function(r){
       if(!r||!r.ok) throw 0;
-      try{localStorage.setItem("obour:consent:"+GCODE,"v1");}catch(e){}
+      try{localStorage.setItem("obour:consent:"+GCODE,"v2");}catch(e){}
       document.body.removeChild(ov); cb();
     }).catch(function(){ okB.disabled=false; toast("تعذّر حفظ الموافقة، تحقق من الاتصال وحاول مرة أخرى"); });
   };
@@ -224,7 +224,7 @@ function confetti(){
 
 function header(titleTxt, subTxt){
   var bar=el("div","topbar");
-  var lg=el("img"); lg.src=OVR.logo||"assets/img/logo.png"; lg.alt="شعار عبور"; lg.className="logo"; bar.appendChild(lg);
+  var lg=el("img"); lg.src=OVR.logo||"assets/img/logo.png"; lg.alt="تدريب عن بعد"; lg.className="logo"; bar.appendChild(lg);
   bar.appendChild(el("div","titles","<h1>"+titleTxt+"</h1><p>"+subTxt+"</p>"));
   return bar;
 }
@@ -250,7 +250,7 @@ var DEPTS=[
 function renderDepartment(d){
   root.innerHTML="";
   var sc=el("div","screen");
-  sc.appendChild(header(PKG.center+" — "+PKG.branch, d.title));
+  sc.appendChild(header("تدريب عن بعد", d.title));
   sc.appendChild(navRow());
   var hd=el("div","dept-head"); var im=el("img","dept-img"); im.src=d.image; im.alt=d.title; hd.appendChild(im);
   hd.appendChild(el("h2",null,d.title)); sc.appendChild(hd);
@@ -359,7 +359,7 @@ function deptBodyC(sc){
 function renderHome(){
   root.innerHTML="";
   var sc=el("div","screen");
-  sc.appendChild(header(PKG.center+" — "+PKG.branch, "ريهاتراك • "+PKG.pageTitle+" • "+PKG.week));
+  sc.appendChild(header("تدريب عن بعد", PKG.pageTitle+" • "+PKG.week));
 
   {
     var dsec=el("div","section depts"); dsec.appendChild(el("h3",null,ic("people",22)+" الأقسام"));
@@ -380,7 +380,7 @@ function renderHome(){
   if(window.OPWA && !window.OPWA.standalone){ var ib=el("button","big-btn","ثبّت البرنامج على هاتفك"); ib.style.cssText="background:#0e8791;color:#fff;margin-top:10px"; ib.onclick=function(){ window.OPWA.show(); }; sc.appendChild(ib); }
 
   var al=el("a","admin-link","دخول الأخصائي"); al.href="admin.html"; sc.appendChild(al);
-  sc.appendChild(el("div","footer-note",PKG.center+" • "+PKG.branch));
+  sc.appendChild(el("div","footer-note","تدريب عن بعد"));
   root.appendChild(sc);
 }
 
@@ -909,10 +909,10 @@ function renderReport(){
   var sc=el("div","screen");
   sc.appendChild(navRow());
   var sheet=el("div","report-sheet"); sheet.id="report-sheet";
-  var lg=img("logo.png","شعار عبور"); lg.style.cssText="height:64px;display:block;margin:0 auto";
+  var lg=img("logo.png","تدريب عن بعد"); lg.style.cssText="height:64px;display:block;margin:0 auto";
   sheet.appendChild(lg);
   sheet.appendChild(el("h2",null,"التقرير الأسبوعي للمستفيد"));
-  sheet.appendChild(el("p",null,"<div style='text-align:center;color:#5b7a76'>"+PKG.center+" — "+PKG.branch+"<br>"+PKG.pageTitle+" • "+PKG.week+"<br>تاريخ التقرير: "+new Date().toLocaleDateString("ar-SA")+"</div>"));
+  sheet.appendChild(el("p",null,"<div style='text-align:center;color:#5b7a76'>"+"تدريب عن بعد<br>"+PKG.pageTitle+" • "+PKG.week+"<br>تاريخ التقرير: "+new Date().toLocaleDateString("ar-SA")+"</div>"));
   var firstNameOnly = bName();
   sheet.appendChild(el("p",null,"<div style='text-align:center;font-weight:700'>المستفيد: "+firstNameOnly+"</div>"));
   var tb=el("table","report-table");
@@ -959,7 +959,7 @@ function makePDF(btn, cb){
   });
 }
 function shareReport(btn){
-  var text="تقرير "+PKG.pageTitle+" ("+PKG.week+") للمستفيد "+bName()+" — "+PKG.center+" "+PKG.branch;
+  var text="تقرير "+PKG.pageTitle+" ("+PKG.week+") للمستفيد "+bName()+" — تدريب عن بعد";
   makePDF(btn, function(blob){
     var file=new File([blob],"تقرير-أسبوعي.pdf",{type:"application/pdf"});
     if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -1064,7 +1064,7 @@ function renderClosing(){
   root.innerHTML="";
   var sc=el("div","screen");
   var ch=el("div","closing-hero");
-  var bn=img("banner.jpg","ريهاتراك - معاً نواصل رحلة التعلم أينما كنا"); bn.className="banner"; ch.appendChild(bn);
+  var bn=img("banner.jpg","تدريب عن بعد - معاً نواصل رحلة التعلم أينما كنا"); bn.className="banner"; ch.appendChild(bn);
   ch.appendChild(el("div","tagline-frame",PKG.tagline));
   var ls=el("button","listen",ic("spk",18)+" استمع"); ls.style.cssText="background:var(--gold-soft);color:#5a4303;border-radius:99px;padding:12px 26px;font-weight:700";
   ls.onclick=function(){ playClip("closing-tagline"); };

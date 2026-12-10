@@ -27,7 +27,7 @@
       reg.addEventListener("updatefound",function(){ var n=reg.installing; if(n) n.addEventListener("statechange",function(){ if(n.state==="installed"&&navigator.serviceWorker.controller){ n.postMessage("skip"); } }); });
     }).catch(function(){}); });
   }
-  var BEN=!/dashboard|admin/.test(location.pathname), APPN=BEN?"ريهاتراك":"ريهاتراك للأخصائيين", ICON=BEN?"assets/icons/ben-icon-192.png":"assets/icons/spec-icon-192.png";
+  var BEN=!/dashboard|admin/.test(location.pathname), APPN=BEN?"تدريب عن بعد":"تدريب عن بعد للأخصائيين", ICON=BEN?"assets/icons/ben-icon-192.png":"assets/icons/spec-icon-192.png";
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
   window.OPWA={standalone:standalone, show:function(){}};
   if(standalone) return;

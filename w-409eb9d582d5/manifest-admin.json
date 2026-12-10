@@ -1,8 +1,8 @@
 {
  "id": "obour-admin",
- "name": "ريهاتراك - الإدارة",
- "short_name": "ريهاتراك إدارة",
- "description": "لوحة التحكم - ريهاتراك",
+ "name": "تدريب عن بعد - الإدارة",
+ "short_name": "تدريب عن بعد إدارة",
+ "description": "لوحة التحكم - تدريب عن بعد",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "admin.html?source=pwa",
