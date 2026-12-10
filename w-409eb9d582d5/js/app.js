@@ -44,15 +44,16 @@ function consentThen(cb){
   try{ if(localStorage.getItem("obour:consent:"+GCODE)==="v2") return cb(); }catch(e){}
   var ov=el("div"); ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px";
   var box=el("div"); box.style.cssText="background:#fff;border-radius:14px;max-width:430px;padding:20px;max-height:85vh;overflow:auto";
-  box.innerHTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق (تدريب عن بعد) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>برنامج تدريب عن بعد هو عمل مستقل من تطوير عبدالرحمن محمود، وليس تابعًا لمركز عبور للرعاية والتأهيل ولا يمثله.</b></p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>";
+  var CONSENT_HTML="<h2 style='color:#0e8791;margin-bottom:8px'>خصوصية طفلك أولاً</h2><p style='margin-bottom:8px'>هذا التطبيق (تدريب عن بعد) يساعد طفلك على التعلم من المنزل، ويحفظ تقدمه على خوادم آمنة حتى يتابع الأخصائي أداءه اليومي ويطور خطته.</p><p style='margin-bottom:8px'><b>برنامج تدريب عن بعد هو عمل مستقل من تطوير عبدالرحمن محمود، وليس تابعًا لمركز عبور للرعاية والتأهيل ولا يمثله.</b></p><p style='margin-bottom:8px'><b>ما نحفظه:</b> الاسم الأول واسم الأب فقط (لتمييز المستفيد داخل المركز)، ونتائج الأنشطة (ما أُنجز وعدد المحاولات)، وتقييمك كولي أمر. لا نحفظ رقم هوية ولا تاريخ ميلاد ولا تشخيصًا طبيًا ولا أي معرّف آخر. لا نحفظ صورًا ولا تسجيلات، ولا نستخدم إعلانات أو أي تتبع خارجي.</p><p style='margin-bottom:12px'>بضغطك «أوافق» تسمح بحفظ هذه البيانات لهذا الغرض فقط. يمكنك في أي وقت طلب تصدير بيانات طفلك أو حذفها نهائيًا من الأخصائي.</p>"; box.innerHTML=CONSENT_HTML;
   var okB=el("button","big-btn","أوافق — ابدأ التدريب");
   okB.onclick=function(){
     okB.disabled=true;
-    apiPost({action:"event",kind:"consent",version:"v2"}).then(function(r){
+    var send=function(h){ apiPost({action:"event",kind:"consent",version:"v2",text_hash:h,code:GCODE}).then(function(r){
       if(!r||!r.ok) throw 0;
       try{localStorage.setItem("obour:consent:"+GCODE,"v2");}catch(e){}
       document.body.removeChild(ov); cb();
-    }).catch(function(){ okB.disabled=false; toast("تعذّر حفظ الموافقة، تحقق من الاتصال وحاول مرة أخرى"); });
+    }).catch(function(){ okB.disabled=false; toast("تعذّر حفظ الموافقة، تحقق من الاتصال وحاول مرة أخرى"); }); };
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){ try{ crypto.subtle.digest("SHA-256",new TextEncoder().encode(CONSENT_HTML)).then(function(b){ var h=""; new Uint8Array(b).forEach(function(x){ h+=("0"+x.toString(16)).slice(-2); }); send(h); },function(){ send(""); }); }catch(e){ send(""); } } else send("");
   };
   var noB=el("button","big-btn ghost","لا أوافق الآن"); noB.style.marginTop="8px";
   noB.onclick=function(){ VIEW_ONLY=true; document.body.removeChild(ov); cb(); };
